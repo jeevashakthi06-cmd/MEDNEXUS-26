@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FertiliSense — Fertility Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+  --rose: #C9616A;
+  --rose-light: #E8A0A5;
+  --rose-pale: #F9ECEC;
+  --blush: #F2D7D9;
+  --mauve: #9B6B82;
+  --mauve-light: #C9A3B8;
+  --sage: #7A9E8E;
+  --sage-light: #A8C5B8;
+  --cream: #FDF8F5;
+  --warm-white: #FAF6F3;
+  --text-dark: #2C1B2E;
+  --text-mid: #6B4D5E;
+  --text-soft: #A08090;
+  --border: rgba(201,97,106,0.15);
+  --shadow: 0 4px 24px rgba(155,107,130,0.12);
+  --shadow-lg: 0 8px 48px rgba(155,107,130,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--cream);
+  color: var(--text-dark);
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--blush); }
+::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 3px; }
+
+/* ===== PAGES ===== */
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ===== LOGIN PAGE ===== */
+#loginPage {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+#loginPage.active {
+  display: grid;
+}
+.login-visual {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #C9616A 0%, #9B6B82 40%, #7A9E8E 100%);
+}
+.login-visual-img {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1551884170-09fb70a3a2ed?w=800&q=80');
+  background-size: cover;
+  background-position: center;
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+}
+.login-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(201,97,106,0.85) 0%, rgba(155,107,130,0.75) 50%, rgba(122,158,142,0.7) 100%);
+}
+.login-visual-content {
+  position: relative;
+  z-index: 2;
+  padding: 4rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+}
+.login-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.login-logo span { opacity: 0.7; font-style: italic; }
+.login-tagline {
+  font-size: 2.8rem;
+  font-weight: 600;
+  font-family: 'Playfair Display', serif;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.login-tagline em { font-style: italic; opacity: 0.85; display: block; }
+.login-pills { display: flex; flex-direction: column; gap: 1rem; }
+.login-pill {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50px;
+  padding: 0.8rem 1.5rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.pill-icon { font-size: 1.2rem; }
+
+.login-form-side {
+  background: var(--warm-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem;
+}
+.login-form-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+.login-form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+.login-form-sub {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  margin-bottom: 2.5rem;
+}
+.form-tabs {
+  display: flex;
+  background: var(--blush);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 2rem;
+}
+.form-tab {
+  flex: 1;
+  padding: 0.6rem;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.form-tab.active {
+  background: white;
+  color: var(--rose);
+  box-shadow: 0 2px 8px rgba(201,97,106,0.15);
+}
+.form-field {
+  margin-bottom: 1.2rem;
+}
+.form-field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+.form-field input, .form-field select {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-field input:focus, .form-field select:focus {
+  border-color: var(--rose-light);
+  box-shadow: 0 0 0 3px rgba(201,97,106,0.08);
+}
+.btn-primary {
+  width: 100%;
+  padding: 1rem;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--mauve) 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 16px rgba(201,97,106,0.3);
+  margin-top: 0.5rem;
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(201,97,106,0.4);
+}
+.form-divider {
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  margin: 1.5rem 0;
+  position: relative;
+}
+.form-divider::before, .form-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 42%;
+  height: 1px;
+  background: var(--border);
+}
+.form-divider::before { left: 0; }
+.form-divider::after { right: 0; }
+.demo-login {
+  text-align: center;
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+.demo-login a {
+  color: var(--rose);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* ===== APP LAYOUT ===== */
+#appPage {
+  display: none;
+  min-height: 100vh;
+}
+#appPage.active {
+  display: block;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  background: white;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 260px;
+  z-index: 50;
+  box-shadow: 2px 0 20px rgba(155,107,130,0.06);
+}
+.sidebar-header {
+  padding: 1.8rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--rose);
+  letter-spacing: -0.01em;
+}
+.sidebar-logo span { color: var(--text-soft); font-style: italic; }
+.sidebar-tagline {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  margin-top: 0.2rem;
+}
+
+.sidebar-user {
+  padding: 1.2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  background: var(--rose-pale);
+  margin: 1rem;
+  border-radius: 12px;
+}
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose-light), var(--mauve-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: white;
+  font-weight: 700;
+  font-family: 'Playfair Display', serif;
+  flex-shrink: 0;
+}
+.user-name { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); }
+.user-role { font-size: 0.72rem; color: var(--rose); font-weight: 500; }
+
+.sidebar-nav { flex: 1; padding: 0.5rem 0.8rem; overflow-y: auto; }
+.nav-section-label {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-soft);
+  font-weight: 700;
+  padding: 0.8rem 0.7rem 0.4rem;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-mid);
+  margin-bottom: 0.1rem;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--rose-pale); color: var(--rose); }
+.nav-item.active { background: linear-gradient(135deg, var(--rose-pale), rgba(155,107,130,0.08)); color: var(--rose); font-weight: 700; }
+.nav-item.active::before { content: ''; position: absolute; left: 0.8rem; width: 3px; height: 20px; background: var(--rose); border-radius: 2px; }
+.nav-item { position: relative; }
+.nav-icon { font-size: 1.1rem; width: 22px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--rose);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+}
+.sidebar-footer .nav-item { margin: 0; }
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  margin-left: 260px;
+  min-height: 100vh;
+  background: var(--cream);
+  width: calc(100% - 260px);
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 0.8rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 1px 12px rgba(155,107,130,0.06);
+  box-sizing: border-box;
+  width: 100%;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+.topbar-sub { font-size: 0.78rem; color: var(--text-soft); margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.topbar-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.2s;
+  position: relative;
+}
+.topbar-btn:hover { background: var(--rose-pale); border-color: var(--rose-light); }
+.topbar-notif::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--rose);
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.topbar-date {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  text-align: right;
+}
+.topbar-date strong { display: block; color: var(--text-mid); font-weight: 600; font-size: 0.85rem; }
+
+/* ===== PANELS ===== */
+.panel { display: none; padding: 1.5rem 2rem; animation: fadeIn 0.3s ease; box-sizing: border-box; width: 100%; overflow-x: hidden; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== DASHBOARD ===== */
+.welcome-banner {
+  background: linear-gradient(135deg, #C9616A 0%, #9B6B82 60%, #7A9E8E 100%);
+  border-radius: 20px;
+  padding: 2.5rem;
+  color: white;
+  margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 240px;
+  height: 240px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 50%;
+}
+.welcome-banner::after {
+  content: '';
+  position: absolute;
+  right: 80px;
+  bottom: -60px;
+  width: 180px;
+  height: 180px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 50%;
+}
+.welcome-content { position: relative; z-index: 2; }
+.welcome-greeting {
+  font-size: 0.82rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4rem;
+}
+.welcome-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.welcome-text { opacity: 0.85; font-size: 0.9rem; line-height: 1.6; max-width: 460px; }
+.welcome-actions { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+.btn-white {
+  padding: 0.7rem 1.5rem;
+  background: white;
+  color: var(--rose);
+  border: none;
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-white:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+.btn-outline-white {
+  padding: 0.7rem 1.5rem;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  backdrop-filter: blur(4px);
+}
+.btn-outline-white:hover { background: rgba(255,255,255,0.25); }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.stat-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+.stat-card-icon.rose { background: rgba(201,97,106,0.1); }
+.stat-card-icon.mauve { background: rgba(155,107,130,0.1); }
+.stat-card-icon.sage { background: rgba(122,158,142,0.1); }
+.stat-card-icon.gold { background: rgba(218,165,32,0.1); }
+.stat-change { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+.stat-change.up { background: rgba(122,158,142,0.12); color: var(--sage); }
+.stat-change.warn { background: rgba(218,165,32,0.12); color: goldenrod; }
+.stat-val { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--text-dark); line-height: 1; }
+.stat-label { font-size: 0.78rem; color: var(--text-soft); margin-top: 0.3rem; font-weight: 500; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.card-header {
+  padding: 1.5rem 1.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+.card-sub { font-size: 0.75rem; color: var(--text-soft); margin-top: 2px; }
+.card-body { padding: 1.5rem; }
+.btn-sm {
+  padding: 0.4rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-sm:hover { border-color: var(--rose-light); color: var(--rose); background: var(--rose-pale); }
+.btn-sm.rose { background: var(--rose); color: white; border-color: var(--rose); }
+.btn-sm.rose:hover { background: #B8555E; }
+
+/* Cycle chart */
+.cycle-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 120px;
+  padding: 0 4px;
+}
+.cycle-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cycle-bar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  min-height: 4px;
+  transition: height 0.6s ease;
+  position: relative;
+}
+.cycle-bar.fertile { background: linear-gradient(180deg, #7A9E8E, #A8C5B8); }
+.cycle-bar.luteal { background: linear-gradient(180deg, #C9616A, #E8A0A5); }
+.cycle-bar.follicular { background: linear-gradient(180deg, #9B6B82, #C9A3B8); }
+.cycle-bar.menstrual { background: linear-gradient(180deg, #E8A0A5, #F2D7D9); }
+.cycle-bar.today { outline: 2px solid var(--rose); outline-offset: 1px; }
+.cycle-day-label { font-size: 0.6rem; color: var(--text-soft); }
+
+/* Appointments */
+.appt-list { display: flex; flex-direction: column; gap: 0.8rem; }
+.appt-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.appt-item:hover { background: var(--rose-pale); }
+.appt-date-box {
+  background: linear-gradient(135deg, var(--rose), var(--mauve));
+  color: white;
+  border-radius: 10px;
+  text-align: center;
+  padding: 0.5rem 0.8rem;
+  flex-shrink: 0;
+  min-width: 48px;
+}
+.appt-day { font-size: 1.2rem; font-weight: 800; font-family: 'Playfair Display', serif; line-height: 1; }
+.appt-month { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.85; }
+.appt-info { flex: 1; }
+.appt-type { font-size: 0.85rem; font-weight: 700; color: var(--text-dark); }
+.appt-doctor { font-size: 0.75rem; color: var(--text-soft); margin-top: 1px; }
+.appt-status { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+.appt-status.confirmed { background: rgba(122,158,142,0.12); color: var(--sage); }
+.appt-status.pending { background: rgba(218,165,32,0.1); color: goldenrod; }
+
+/* Hormone levels */
+.hormone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.hormone-item {
+  padding: 1rem;
+  background: var(--warm-white);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.hormone-name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-soft); font-weight: 600; margin-bottom: 0.4rem; }
+.hormone-val { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 600; color: var(--text-dark); line-height: 1; }
+.hormone-unit { font-size: 0.7rem; color: var(--text-soft); }
+.hormone-bar { height: 4px; background: var(--blush); border-radius: 2px; margin-top: 0.7rem; overflow: hidden; }
+.hormone-fill { height: 100%; border-radius: 2px; }
+.hf-normal { background: linear-gradient(90deg, var(--sage), var(--sage-light)); }
+.hf-elevated { background: linear-gradient(90deg, #FFD700, #FFA500); }
+.hf-low { background: linear-gradient(90deg, var(--rose-light), var(--rose)); }
+
+/* ===== RISK ASSESSMENT PANEL ===== */
+.risk-hero {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 2rem;
+  align-items: center;
+}
+.risk-score-circle {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: conic-gradient(var(--sage) 0deg 162deg, #E8D5D8 162deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0 auto;
+}
+.risk-score-inner {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.risk-score-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--sage);
+  line-height: 1;
+}
+.risk-score-label { font-size: 0.65rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+.risk-details h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 600; margin-bottom: 0.5rem; }
+.risk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(122,158,142,0.1);
+  color: var(--sage);
+  border: 1px solid rgba(122,158,142,0.3);
+  padding: 0.4rem 1rem;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.risk-factors { display: flex; flex-direction: column; gap: 0.6rem; }
+.risk-factor { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; }
+.rf-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+.rf-good { background: rgba(122,158,142,0.1); }
+.rf-warn { background: rgba(218,165,32,0.1); }
+.rf-bad { background: rgba(201,97,106,0.1); }
+.rf-label { flex: 1; color: var(--text-mid); }
+.rf-val { font-weight: 600; font-size: 0.8rem; }
+.rf-good-val { color: var(--sage); }
+.rf-warn-val { color: goldenrod; }
+.rf-bad-val { color: var(--rose); }
+
+/* Analysis form */
+.analysis-form {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.analysis-form h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.analysis-form .form-field input,
+.analysis-form .form-field select {
+  background: var(--warm-white);
+}
+.btn-rose {
+  padding: 0.85rem 2rem;
+  background: linear-gradient(135deg, var(--rose), var(--mauve));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 4px 16px rgba(201,97,106,0.25);
+}
+.btn-rose:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(201,97,106,0.35); }
+
+/* ===== CYCLE TRACKER ===== */
+.cycle-calendar {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.cal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 600; }
+.cal-nav { display: flex; gap: 0.5rem; }
+.cal-btn {
+  width: 32px; height: 32px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+  color: var(--text-mid);
+}
+.cal-btn:hover { background: var(--rose-pale); border-color: var(--rose-light); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; padding: 0.5rem 0; letter-spacing: 0.05em; }
+.cal-day {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  color: var(--text-dark);
+}
+.cal-day:hover { background: var(--rose-pale); }
+.cal-day.empty { cursor: default; }
+.cal-day.today { background: var(--rose); color: white; font-weight: 700; }
+.cal-day.menstrual { background: rgba(201,97,106,0.15); color: var(--rose); }
+.cal-day.fertile { background: rgba(122,158,142,0.15); color: var(--sage); }
+.cal-day.ovulation { background: var(--sage); color: white; font-weight: 700; }
+.cal-day.luteal { background: rgba(155,107,130,0.12); color: var(--mauve); }
+
+.cycle-legend { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1rem; }
+.legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--text-soft); }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+.legend-dot.menstrual { background: rgba(201,97,106,0.5); }
+.legend-dot.fertile { background: rgba(122,158,142,0.5); }
+.legend-dot.ovulation { background: var(--sage); }
+.legend-dot.luteal { background: rgba(155,107,130,0.4); }
+.legend-dot.today { background: var(--rose); }
+
+.cycle-phases {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.phase-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.phase-card:hover { transform: translateY(-2px); }
+.phase-icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+.phase-name { font-weight: 700; font-size: 0.85rem; color: var(--text-dark); margin-bottom: 0.2rem; }
+.phase-days { font-size: 0.75rem; color: var(--text-soft); margin-bottom: 0.6rem; }
+.phase-badge { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+.phase-badge.active { background: rgba(122,158,142,0.15); color: var(--sage); border: 1px solid rgba(122,158,142,0.3); }
+.phase-badge.upcoming { background: var(--rose-pale); color: var(--rose); border: 1px solid rgba(201,97,106,0.2); }
+
+/* ===== TREATMENTS PANEL ===== */
+.treatments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.treatment-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.treatment-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.treatment-img {
+  height: 140px;
+  object-fit: cover;
+  width: 100%;
+  display: block;
+}
+.treatment-img-placeholder {
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+.treatment-body { padding: 1.2rem; }
+.treatment-tag {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 0.6rem;
+}
+.treatment-tag.ivf { background: rgba(201,97,106,0.1); color: var(--rose); }
+.treatment-tag.iui { background: rgba(155,107,130,0.1); color: var(--mauve); }
+.treatment-tag.meds { background: rgba(122,158,142,0.1); color: var(--sage); }
+.treatment-tag.holistic { background: rgba(218,165,32,0.1); color: goldenrod; }
+.treatment-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+.treatment-desc { font-size: 0.78rem; color: var(--text-soft); line-height: 1.6; margin-bottom: 1rem; }
+.treatment-meta { display: flex; gap: 1rem; font-size: 0.72rem; color: var(--text-soft); }
+.treatment-meta span { display: flex; align-items: center; gap: 0.3rem; }
+
+/* ===== MEDICATION TRACKER ===== */
+.meds-today {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.meds-today h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+.med-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  margin-bottom: 0.8rem;
+  transition: all 0.2s;
+}
+.med-row:hover { background: var(--rose-pale); }
+.med-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.med-info { flex: 1; }
+.med-name { font-weight: 700; font-size: 0.9rem; color: var(--text-dark); }
+.med-details { font-size: 0.75rem; color: var(--text-soft); margin-top: 2px; }
+.med-time { font-size: 0.78rem; color: var(--text-mid); font-weight: 600; }
+.med-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+.med-check.checked { background: var(--sage); border-color: var(--sage); }
+.med-check:hover { border-color: var(--sage); }
+
+/* ===== DOCTORS / CONSULTATIONS ===== */
+.doctors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  margin-bottom: 1.5rem;
+}
+.doctor-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.25s;
+}
+.doctor-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.doctor-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  background: linear-gradient(135deg, var(--blush), var(--mauve-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  border: 3px solid var(--rose-pale);
+}
+.doctor-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.2rem; }
+.doctor-specialty { font-size: 0.75rem; color: var(--rose); font-weight: 600; margin-bottom: 0.3rem; }
+.doctor-hospital { font-size: 0.75rem; color: var(--text-soft); margin-bottom: 1rem; }
+.doctor-rating { display: flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.8rem; color: goldenrod; font-weight: 600; margin-bottom: 1rem; }
+.doctor-availability { display: flex; gap: 0.3rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+.avail-slot {
+  font-size: 0.65rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(122,158,142,0.1);
+  color: var(--sage);
+  border: 1px solid rgba(122,158,142,0.25);
+  font-weight: 600;
+}
+.avail-slot.taken {
+  background: var(--rose-pale);
+  color: var(--text-soft);
+  border-color: var(--border);
+  text-decoration: line-through;
+}
+
+/* ===== JOURNAL ===== */
+.journal-entry {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  transition: all 0.2s;
+}
+.journal-entry:hover { box-shadow: var(--shadow); }
+.journal-date { font-size: 0.72rem; color: var(--text-soft); margin-bottom: 0.6rem; }
+.journal-mood { font-size: 1.3rem; margin-right: 0.5rem; }
+.journal-text { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 0.8rem; }
+.journal-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.journal-tag {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--blush);
+  color: var(--mauve);
+  font-weight: 600;
+}
+.journal-write {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.journal-write h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; }
+.journal-write textarea {
+  width: 100%;
+  min-height: 100px;
+  background: var(--warm-white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  resize: vertical;
+  outline: none;
+  margin-bottom: 1rem;
+}
+.journal-write textarea:focus { border-color: var(--rose-light); }
+.mood-selector { display: flex; gap: 0.8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.mood-btn {
+  font-size: 1.4rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.mood-btn:hover, .mood-btn.selected { background: var(--rose-pale); border-color: var(--rose-light); transform: scale(1.1); }
+
+/* ===== RESOURCES ===== */
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2rem;
+}
+.resource-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.resource-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.resource-img-placeholder {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+.resource-body { padding: 1.2rem; }
+.resource-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--rose); font-weight: 700; margin-bottom: 0.4rem; }
+.resource-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.resource-desc { font-size: 0.78rem; color: var(--text-soft); line-height: 1.6; }
+.resource-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 1rem; font-size: 0.72rem; color: var(--text-soft); }
+
+/* ===== NOTIFICATIONS ===== */
+.notif-list { display: flex; flex-direction: column; gap: 0.8rem; }
+.notif-item {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  align-items: flex-start;
+}
+.notif-item.unread { border-left: 3px solid var(--rose); background: rgba(249,236,236,0.5); }
+.notif-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+.notif-content h4 { font-size: 0.88rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.2rem; }
+.notif-content p { font-size: 0.78rem; color: var(--text-soft); line-height: 1.5; }
+.notif-time { font-size: 0.68rem; color: var(--text-soft); flex-shrink: 0; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,27,46,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: white;
+  border-radius: 20px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.3s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(-10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 600; }
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  color: var(--text-soft);
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--rose-pale); color: var(--rose); }
+.modal-body { padding: 2rem; }
+
+/* ===== PROGRESS RING ===== */
+.progress-ring { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--blush); stroke-width: 8; }
+.ring-fill { fill: none; stroke: var(--rose); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1280px) {
+  .sidebar { width: 220px; }
+  .main-content { margin-left: 220px; width: calc(100% - 220px); }
+  .login-visual-content { padding: 2.5rem; }
+  .login-tagline { font-size: 2.2rem; }
+}
+@media (max-width: 1100px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .treatments-grid { grid-template-columns: repeat(2, 1fr); }
+  .doctors-grid { grid-template-columns: repeat(2, 1fr); }
+  .risk-hero { grid-template-columns: 1fr; }
+  .food-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .cycle-phases { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { width: 200px; }
+  .main-content { margin-left: 200px; width: calc(100% - 200px); }
+  .panel { padding: 1.2rem 1.5rem; }
+  .login-form-side { padding: 2rem; }
+  .login-visual-content { padding: 2rem; }
+  .welcome-banner { padding: 1.8rem; }
+  .welcome-name { font-size: 1.6rem; }
+}
+@media (max-width: 768px) {
+  #loginPage { grid-template-columns: 1fr; }
+  .login-visual { display: none; }
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 100;
+    width: 260px;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; width: 100%; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .topbar { padding: 0.8rem 1rem; }
+  .panel { padding: 1rem; }
+  .welcome-banner { padding: 1.5rem; }
+  .welcome-name { font-size: 1.4rem; }
+  .mobile-menu-btn { display: flex !important; }
+}
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .cycle-phases { grid-template-columns: 1fr 1fr; }
+  .welcome-name { font-size: 1.2rem; }
+  .welcome-text { font-size: 0.82rem; }
+}
+
+/* Mobile menu button */
+.mobile-menu-btn {
+  display: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: white;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.mobile-menu-btn:hover { background: var(--rose-pale); }
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 90;
+}
+.sidebar-backdrop.open { display: block; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: var(--text-dark);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.3s ease;
+  max-width: 340px;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.toast.hidden { display: none; }
+
+/* IVF journey stepper */
+.journey-stepper { display: flex; align-items: flex-start; gap: 0; position: relative; margin: 2rem 0; }
+.journey-stepper::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  height: 2px;
+  background: var(--blush);
+  z-index: 0;
+}
+.journey-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; position: relative; z-index: 1; }
+.journey-step-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all 0.3s;
+}
+.journey-step.done .journey-step-circle { background: var(--sage); border-color: var(--sage); }
+.journey-step.current .journey-step-circle { background: var(--rose); border-color: var(--rose); box-shadow: 0 0 0 4px rgba(201,97,106,0.15); }
+.journey-step-label { font-size: 0.72rem; text-align: center; color: var(--text-soft); font-weight: 500; max-width: 80px; }
+.journey-step.done .journey-step-label, .journey-step.current .journey-step-label { color: var(--text-dark); font-weight: 600; }
+
+/* Fertility food section */
+.food-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.food-item {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 1.2rem;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.food-item:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.food-emoji { font-size: 2rem; margin-bottom: 0.6rem; display: block; }
+.food-name { font-size: 0.82rem; font-weight: 700; color: var(--text-dark); margin-bottom: 0.2rem; }
+.food-benefit { font-size: 0.7rem; color: var(--text-soft); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage" class="page active">
+  <div class="login-visual">
+    <div class="login-visual-img"></div>
+    <div class="login-visual-overlay"></div>
+    <div class="login-visual-content">
+      <div class="login-logo">Fertili<span>Sense</span></div>
+      <div>
+        <div class="login-tagline">
+          Your fertility journey,
+          <em>guided by science.</em>
+        </div>
+      </div>
+      <div class="login-pills">
+        <div class="login-pill"><span class="pill-icon">🔬</span> Multimodal AI Risk Assessment</div>
+        <div class="login-pill"><span class="pill-icon">🌸</span> Personalised Cycle Tracking</div>
+        <div class="login-pill"><span class="pill-icon">👩‍⚕️</span> Direct Specialist Consultations</div>
+        <div class="login-pill"><span class="pill-icon">💊</span> Treatment & Medication Plans</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-form-side">
+    <div class="login-form-wrap">
+
+      <!-- ===== SIGN IN PANEL ===== -->
+      <div id="signInPanel">
+        <h2 class="login-form-title">Welcome back</h2>
+        <p class="login-form-sub">Sign in to your FertiliSense account</p>
+        <div class="form-tabs">
+          <button class="form-tab active" onclick="switchTab('patient')">Patient</button>
+          <button class="form-tab" onclick="switchTab('doctor')">Clinician</button>
+          <button class="form-tab" onclick="switchTab('admin')">Admin</button>
+        </div>
+        <div id="patientForm">
+          <div class="form-field">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="yourname@gmail.com" value=""/>
+            <div id="emailError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Please enter a valid email address.</div>
+          </div>
+          <div class="form-field">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" value=""/>
+            <div id="passError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Password must be at least 6 characters.</div>
+          </div>
+          <button class="btn-primary" onclick="handleLogin()">Sign In to FertiliSense</button>
+          <div class="form-divider">or continue as demo</div>
+          <button class="btn-primary" style="background: linear-gradient(135deg, var(--sage), #5A8070); box-shadow: 0 4px 16px rgba(122,158,142,0.3);" onclick="demoLogin()">&#x1F338; Quick Demo Access</button>
+        </div>
+        <div class="demo-login">
+          Don&apos;t have an account? <a onclick="showRegister()">Create one free &rarr;</a>
+        </div>
+      </div>
+
+      <!-- ===== REGISTRATION PANEL ===== -->
+      <div id="registerPanel" style="display:none;overflow-y:auto;max-height:90vh;">
+        <h2 class="login-form-title">Create your account</h2>
+        <p class="login-form-sub">Join FertiliSense &mdash; your fertility journey starts here &#x1F338;</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;">
+          <div class="form-field">
+            <label>First Name</label>
+            <input type="text" id="regFirstName" placeholder="e.g. Sarah"/>
+            <div id="regFirstNameError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Required.</div>
+          </div>
+          <div class="form-field">
+            <label>Last Name</label>
+            <input type="text" id="regLastName" placeholder="e.g. Mitchell"/>
+            <div id="regLastNameError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Required.</div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" placeholder="yourname@gmail.com"/>
+          <div id="regEmailError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Please enter a valid email address.</div>
+        </div>
+        <div class="form-field">
+          <label>Date of Birth</label>
+          <input type="date" id="regDob"/>
+          <div id="regDobError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Please enter your date of birth.</div>
+        </div>
+        <div class="form-field">
+          <label>Phone Number</label>
+          <input type="tel" id="regPhone" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-field">
+          <label>I am registering as</label>
+          <select id="regRole">
+            <option value="Patient">Patient</option>
+            <option value="Clinician">Clinician</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;">
+          <div class="form-field">
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Min. 6 characters"/>
+            <div id="regPasswordError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Minimum 6 characters.</div>
+          </div>
+          <div class="form-field">
+            <label>Confirm Password</label>
+            <input type="password" id="regConfirmPassword" placeholder="Repeat password"/>
+            <div id="regConfirmError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Passwords do not match.</div>
+          </div>
+        </div>
+        <div style="margin-bottom:1.2rem;display:flex;align-items:flex-start;gap:0.6rem;">
+          <input type="checkbox" id="regConsent" style="margin-top:3px;accent-color:var(--rose);flex-shrink:0;"/>
+          <label for="regConsent" style="font-size:0.78rem;color:var(--text-soft);cursor:pointer;line-height:1.5;text-transform:none;letter-spacing:normal;font-weight:400;">I agree to FertiliSense&apos;s <span style="color:var(--rose);font-weight:600;">Terms of Service</span> and <span style="color:var(--rose);font-weight:600;">Privacy Policy</span>, including the use of my health data to personalise my fertility insights.</label>
+        </div>
+        <div id="regConsentError" style="color:var(--rose);font-size:0.75rem;margin-top:-0.8rem;margin-bottom:1rem;display:none;">You must agree to continue.</div>
+        <button class="btn-primary" onclick="handleRegister()">Create My FertiliSense Account</button>
+        <div class="demo-login" style="margin-top:1rem;">
+          Already have an account? <a onclick="showSignIn()">Sign in &rarr;</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="appPage" class="page">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">Fertili<span>Sense</span></div>
+      <div class="sidebar-tagline">Fertility Intelligence Platform</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="userAvatar">S</div>
+      <div>
+        <div class="user-name" id="userName">Sarah Mitchell</div>
+        <div class="user-role" id="userRole">Patient · Cycle Day 14</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showPanel('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPanel('risk')">
+        <span class="nav-icon">🎯</span> Risk Assessment
+        <span class="nav-badge">New</span>
+      </div>
+      <div class="nav-section-label">Tracking</div>
+      <div class="nav-item" onclick="showPanel('cycle')">
+        <span class="nav-icon">🌸</span> Cycle Tracker
+      </div>
+      <div class="nav-item" onclick="showPanel('hormones')">
+        <span class="nav-icon">🔬</span> Hormone Levels
+      </div>
+      <div class="nav-item" onclick="showPanel('symptoms')">
+        <span class="nav-icon">📊</span> Symptom Log
+      </div>
+      <div class="nav-section-label">Treatment</div>
+      <div class="nav-item" onclick="showPanel('treatments')">
+        <span class="nav-icon">💉</span> Treatments
+      </div>
+      <div class="nav-item" onclick="showPanel('medications')">
+        <span class="nav-icon">💊</span> Medications
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('ivf')">
+        <span class="nav-icon">🧬</span> IVF Journey
+      </div>
+      <div class="nav-section-label">Care</div>
+      <div class="nav-item" onclick="showPanel('doctors')">
+        <span class="nav-icon">👩‍⚕️</span> My Care Team
+      </div>
+      <div class="nav-item" onclick="showPanel('appointments')">
+        <span class="nav-icon">📅</span> Appointments
+        <span class="nav-badge">2</span>
+      </div>
+      <div class="nav-item" onclick="showPanel('nutrition')">
+        <span class="nav-icon">🥗</span> Nutrition Guide
+      </div>
+      <div class="nav-section-label">Personal</div>
+      <div class="nav-item" onclick="showPanel('journal')">
+        <span class="nav-icon">📖</span> Wellness Journal
+      </div>
+      <div class="nav-item" onclick="showPanel('resources')">
+        <span class="nav-icon">📚</span> Resources
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="logout()">
+        <span class="nav-icon">🚪</span> Sign Out
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()" title="Menu">☰</button>
+        <div>
+          <div class="topbar-title" id="panelTitle">Dashboard</div>
+          <div class="topbar-sub" id="panelSub">Good morning, Sarah — Day 14 of your cycle</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-btn topbar-notif" onclick="showPanel('notifications')" title="Notifications">🔔</div>
+        <div class="topbar-btn" onclick="openModal('bookAppt')" title="Book Appointment">📅</div>
+        <div class="topbar-btn" title="Settings">⚙️</div>
+        <div class="topbar-date">
+          <strong id="todayDate"></strong>
+          <span id="todayDay"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD PANEL ===== -->
+    <div class="panel active" id="dashboardPanel">
+      <div class="welcome-banner">
+        <div class="welcome-content">
+          <div class="welcome-greeting">Welcome back</div>
+          <div class="welcome-name" id="wBannerName">Sarah Mitchell 🌸</div>
+          <div class="welcome-text">You're on Day 14 of your cycle — your <strong>fertile window</strong> begins today! Your latest risk assessment shows <strong>Low Risk</strong>. Keep up your excellent routine.</div>
+          <div class="welcome-actions">
+            <button class="btn-white" onclick="showPanel('risk')">🎯 Run AI Assessment</button>
+            <button class="btn-outline-white" onclick="showPanel('cycle')">🌸 View Cycle</button>
+            <button class="btn-outline-white" onclick="openModal('logSymptom')">📝 Log Today</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon rose">🌸</div>
+            <span class="stat-change up">↑ Fertile</span>
+          </div>
+          <div class="stat-val">14</div>
+          <div class="stat-label">Cycle Day</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon sage">✅</div>
+            <span class="stat-change up">Good</span>
+          </div>
+          <div class="stat-val">Low</div>
+          <div class="stat-label">Fertility Risk</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon mauve">📅</div>
+            <span class="stat-change warn">In 3 days</span>
+          </div>
+          <div class="stat-val">Mar 9</div>
+          <div class="stat-label">Next Appointment</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-card-icon gold">💊</div>
+            <span class="stat-change up">On track</span>
+          </div>
+          <div class="stat-val">3/3</div>
+          <div class="stat-label">Meds Today</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Cycle Overview — March 2026</div>
+              <div class="card-sub">28-day cycle · Currently fertile window</div>
+            </div>
+            <button class="btn-sm" onclick="showPanel('cycle')">Full View</button>
+          </div>
+          <div class="card-body">
+            <div class="cycle-chart" id="miniCycleChart"></div>
+            <div style="display:flex;gap:1.2rem;margin-top:0.8rem;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:var(--text-soft)"><div style="width:10px;height:10px;border-radius:3px;background:var(--rose-light)"></div> Menstrual</div>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:var(--text-soft)"><div style="width:10px;height:10px;border-radius:3px;background:var(--mauve-light)"></div> Follicular</div>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:var(--text-soft)"><div style="width:10px;height:10px;border-radius:3px;background:var(--sage-light)"></div> Fertile</div>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;color:var(--text-soft)"><div style="width:10px;height:10px;border-radius:3px;background:rgba(201,97,106,0.5)"></div> Luteal</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Upcoming Appointments</div>
+              <div class="card-sub">Next 30 days</div>
+            </div>
+            <button class="btn-sm rose" onclick="openModal('bookAppt')">+ Book</button>
+          </div>
+          <div class="card-body">
+            <div class="appt-list">
+              <div class="appt-item">
+                <div class="appt-date-box"><div class="appt-day">9</div><div class="appt-month">Mar</div></div>
+                <div class="appt-info"><div class="appt-type">Follicle Scan</div><div class="appt-doctor">Dr. Priya Nair · 10:30 AM</div></div>
+                <span class="appt-status confirmed">Confirmed</span>
+              </div>
+              <div class="appt-item">
+                <div class="appt-date-box"><div class="appt-day">15</div><div class="appt-month">Mar</div></div>
+                <div class="appt-info"><div class="appt-type">Hormone Panel</div><div class="appt-doctor">Apollo Fertility · 9:00 AM</div></div>
+                <span class="appt-status confirmed">Confirmed</span>
+              </div>
+              <div class="appt-item">
+                <div class="appt-date-box"><div class="appt-day">22</div><div class="appt-month">Mar</div></div>
+                <div class="appt-info"><div class="appt-type">IUI Consultation</div><div class="appt-doctor">Dr. Kavitha Sharma · 2:00 PM</div></div>
+                <span class="appt-status pending">Pending</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hormone Levels</div>
+              <div class="card-sub">Latest blood panel — Mar 1, 2026</div>
+            </div>
+            <button class="btn-sm" onclick="showPanel('hormones')">Details</button>
+          </div>
+          <div class="card-body">
+            <div class="hormone-grid">
+              <div class="hormone-item">
+                <div class="hormone-name">FSH</div>
+                <div class="hormone-val">6.2 <span class="hormone-unit">mIU/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-normal" style="width:62%"></div></div>
+              </div>
+              <div class="hormone-item">
+                <div class="hormone-name">LH</div>
+                <div class="hormone-val">24.1 <span class="hormone-unit">mIU/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-elevated" style="width:85%"></div></div>
+              </div>
+              <div class="hormone-item">
+                <div class="hormone-name">Estradiol (E2)</div>
+                <div class="hormone-val">312 <span class="hormone-unit">pg/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-normal" style="width:70%"></div></div>
+              </div>
+              <div class="hormone-item">
+                <div class="hormone-name">Progesterone</div>
+                <div class="hormone-val">1.4 <span class="hormone-unit">ng/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-low" style="width:28%"></div></div>
+              </div>
+              <div class="hormone-item">
+                <div class="hormone-name">AMH</div>
+                <div class="hormone-val">2.8 <span class="hormone-unit">ng/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-normal" style="width:74%"></div></div>
+              </div>
+              <div class="hormone-item">
+                <div class="hormone-name">TSH</div>
+                <div class="hormone-val">2.1 <span class="hormone-unit">µIU/mL</span></div>
+                <div class="hormone-bar"><div class="hormone-fill hf-normal" style="width:60%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Today's Medications</div>
+              <div class="card-sub">3 medications scheduled</div>
+            </div>
+            <button class="btn-sm" onclick="showPanel('medications')">All Meds</button>
+          </div>
+          <div class="card-body">
+            <div class="med-row">
+              <div class="med-icon" style="background:rgba(201,97,106,0.1)">💊</div>
+              <div class="med-info">
+                <div class="med-name">Folic Acid 5mg</div>
+                <div class="med-details">1 tablet · With breakfast</div>
+              </div>
+              <div class="med-time">8:00 AM</div>
+              <div class="med-check checked" onclick="toggleMed(this)">✓</div>
+            </div>
+            <div class="med-row">
+              <div class="med-icon" style="background:rgba(155,107,130,0.1)">🌿</div>
+              <div class="med-info">
+                <div class="med-name">Inositol 2g</div>
+                <div class="med-details">1 sachet · Mixed with water</div>
+              </div>
+              <div class="med-time">12:00 PM</div>
+              <div class="med-check checked" onclick="toggleMed(this)">✓</div>
+            </div>
+            <div class="med-row">
+              <div class="med-icon" style="background:rgba(122,158,142,0.1)">💉</div>
+              <div class="med-info">
+                <div class="med-name">CoQ10 600mg</div>
+                <div class="med-details">2 capsules · With dinner</div>
+              </div>
+              <div class="med-time">8:00 PM</div>
+              <div class="med-check" onclick="toggleMed(this)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RISK ASSESSMENT PANEL ===== -->
+    <div class="panel" id="riskPanel">
+      <div class="risk-hero">
+        <div class="risk-details">
+          <h2>Your Fertility Risk Profile</h2>
+          <div class="risk-status">🟢 Low Risk · Last assessed today</div>
+          <div class="risk-factors">
+            <div class="risk-factor"><div class="rf-icon rf-good">✅</div><span class="rf-label">AMH Reserve</span><span class="rf-val rf-good-val">Optimal</span></div>
+            <div class="risk-factor"><div class="rf-icon rf-good">✅</div><span class="rf-label">Ultrasound Scan</span><span class="rf-val rf-good-val">Normal</span></div>
+            <div class="risk-factor"><div class="rf-icon rf-warn">⚠️</div><span class="rf-label">LH Surge</span><span class="rf-val rf-warn-val">Slightly Elevated</span></div>
+            <div class="risk-factor"><div class="rf-icon rf-good">✅</div><span class="rf-label">Thyroid Function</span><span class="rf-val rf-good-val">Normal</span></div>
+            <div class="risk-factor"><div class="rf-icon rf-good">✅</div><span class="rf-label">BMI</span><span class="rf-val rf-good-val">22.4 · Healthy</span></div>
+            <div class="risk-factor"><div class="rf-icon rf-warn">⚠️</div><span class="rf-label">Progesterone</span><span class="rf-val rf-warn-val">Slightly Low</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="risk-score-circle">
+            <div class="risk-score-inner">
+              <div class="risk-score-num">78</div>
+              <div class="risk-score-label">Health Score</div>
+            </div>
+          </div>
+          <p style="text-align:center;font-size:0.78rem;color:var(--text-soft);margin-top:1rem;">Score updated Mar 6, 2026</p>
+        </div>
+      </div>
+
+      <div class="analysis-form">
+        <h3>🔬 Run New AI Risk Analysis</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem;">
+          <div class="form-field"><label>Heart Rate (bpm)</label><input type="number" value="72" id="ra_hr"/></div>
+          <div class="form-field"><label>Systolic BP (mmHg)</label><input type="number" value="115" id="ra_bp"/></div>
+          <div class="form-field"><label>Oxygen Level (%)</label><input type="number" value="98" id="ra_o2"/></div>
+          <div class="form-field"><label>Body Temp (°C)</label><input type="number" value="36.6" step="0.1" id="ra_temp"/></div>
+          <div class="form-field"><label>Ultrasound Result</label>
+            <select id="ra_scan"><option value="normal">Normal</option><option value="abnormal">Abnormal</option></select>
+          </div>
+          <div class="form-field"><label>Hormonal Marker</label>
+            <select id="ra_hormone"><option value="low">Within range</option><option value="mid">Slightly elevated</option><option value="high">Significantly elevated</option></select>
+          </div>
+          <div class="form-field"><label>AMH (ng/mL)</label><input type="number" value="2.8" step="0.1" id="ra_amh"/></div>
+          <div class="form-field"><label>BMI</label><input type="number" value="22.4" step="0.1" id="ra_bmi"/></div>
+          <div class="form-field"><label>Age</label><input type="number" value="29" id="ra_age"/></div>
+        </div>
+        <button class="btn-rose" onclick="runRiskAssessment()">▶ Analyse with FertiliSense AI</button>
+        <div id="riskResult" style="display:none;margin-top:1.5rem;padding:1.5rem;background:var(--warm-white);border-radius:14px;border:1px solid var(--border);">
+          <div id="riskResultContent"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem;">
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🟢</div>
+            <div style="font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:var(--sage);margin-bottom:0.3rem;">Low Risk</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);line-height:1.6;">Maintain balanced nutrition, annual hormone panel, regular wearable tracking, sleep quality optimization.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🟡</div>
+            <div style="font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:goldenrod;margin-bottom:0.3rem;">Mid Risk</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);line-height:1.6;">Monitor hormones q3mo, regular OB-GYN consultation, stress & cortisol assessment, dietary adjustment.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-body" style="text-align:center;">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🔴</div>
+            <div style="font-family:'Playfair Display',serif;font-weight:600;font-size:1.1rem;color:var(--rose);margin-bottom:0.3rem;">High Risk</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);line-height:1.6;">Immediate endocrinologist referral, comprehensive fertility workup, hormonal therapy evaluation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CYCLE TRACKER PANEL ===== -->
+    <div class="panel" id="cyclePanel">
+      <div class="cycle-phases">
+        <div class="phase-card">
+          <div class="phase-icon">🩸</div>
+          <div class="phase-name">Menstrual</div>
+          <div class="phase-days">Days 1–5</div>
+          <span class="phase-badge upcoming">Completed</span>
+        </div>
+        <div class="phase-card">
+          <div class="phase-icon">🌱</div>
+          <div class="phase-name">Follicular</div>
+          <div class="phase-days">Days 6–13</div>
+          <span class="phase-badge upcoming">Completed</span>
+        </div>
+        <div class="phase-card">
+          <div class="phase-icon">🌸</div>
+          <div class="phase-name">Ovulation</div>
+          <div class="phase-days">Days 14–16</div>
+          <span class="phase-badge active">Current Phase</span>
+        </div>
+        <div class="phase-card">
+          <div class="phase-icon">🌙</div>
+          <div class="phase-name">Luteal</div>
+          <div class="phase-days">Days 17–28</div>
+          <span class="phase-badge upcoming">Upcoming</span>
+        </div>
+      </div>
+      <div class="cycle-calendar">
+        <div class="cal-header">
+          <div>
+            <div class="cal-title">March 2026</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);">28-day cycle · Next period: April 3</div>
+          </div>
+          <div class="cal-nav">
+            <button class="cal-btn">‹</button>
+            <button class="cal-btn">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cycle-legend">
+          <div class="legend-item"><div class="legend-dot today"></div> Today</div>
+          <div class="legend-item"><div class="legend-dot menstrual"></div> Menstrual</div>
+          <div class="legend-item"><div class="legend-dot fertile"></div> Fertile Window</div>
+          <div class="legend-item"><div class="legend-dot ovulation"></div> Peak Ovulation</div>
+          <div class="legend-item"><div class="legend-dot luteal"></div> Luteal Phase</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Cycle Predictions</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:0.8rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--warm-white);border-radius:10px;">
+                <span style="font-size:0.85rem;font-weight:600;">🌸 Peak Fertility</span>
+                <span style="font-size:0.85rem;color:var(--sage);font-weight:700;">Mar 14–16</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--warm-white);border-radius:10px;">
+                <span style="font-size:0.85rem;font-weight:600;">🥚 Ovulation Day</span>
+                <span style="font-size:0.85rem;color:var(--mauve);font-weight:700;">Mar 15</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--warm-white);border-radius:10px;">
+                <span style="font-size:0.85rem;font-weight:600;">🩸 Next Period</span>
+                <span style="font-size:0.85rem;color:var(--rose);font-weight:700;">Apr 3</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:0.8rem;background:var(--warm-white);border-radius:10px;">
+                <span style="font-size:0.85rem;font-weight:600;">🤰 Implantation Window</span>
+                <span style="font-size:0.85rem;color:var(--text-mid);font-weight:700;">Mar 19–22</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Log Today's Symptoms</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+              <button class="btn-sm" onclick="toggleSymptom(this)">😴 Fatigue</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">🤢 Nausea</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">💧 Discharge</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">🌡️ Temp Rise</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">🎯 Cramping</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">💆 Headache</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">😊 Mood Boost</button>
+              <button class="btn-sm" onclick="toggleSymptom(this)">😢 Irritable</button>
+            </div>
+            <button class="btn-rose" style="width:100%" onclick="showToast('✅ Symptoms logged for today!')">Save Today's Log</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== HORMONES PANEL ===== -->
+    <div class="panel" id="hormonesPanel">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><div class="card-title">Hormone Panel History</div><button class="btn-sm rose" onclick="openModal('uploadBlood')">+ Upload Report</button></div>
+        <div class="card-body">
+          <table style="width:100%;border-collapse:collapse;font-size:0.85rem;">
+            <thead><tr style="border-bottom:2px solid var(--border);">
+              <th style="text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);">Hormone</th>
+              <th style="text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);">Feb 1</th>
+              <th style="text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);">Mar 1</th>
+              <th style="text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);">Normal Range</th>
+              <th style="text-align:left;padding:0.6rem 0.8rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-soft);">Status</th>
+            </tr></thead>
+            <tbody id="hormoneTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card"><div class="card-header"><div class="card-title">FSH Trend</div></div>
+          <div class="card-body">
+            <div style="height:100px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+              <div style="flex:1;background:linear-gradient(180deg,var(--rose-light),rgba(201,97,106,0.2));border-radius:4px 4px 0 0;height:65%"></div>
+              <div style="flex:1;background:linear-gradient(180deg,var(--rose-light),rgba(201,97,106,0.2));border-radius:4px 4px 0 0;height:55%"></div>
+              <div style="flex:1;background:linear-gradient(180deg,var(--rose-light),rgba(201,97,106,0.2));border-radius:4px 4px 0 0;height:70%"></div>
+              <div style="flex:1;background:linear-gradient(180deg,var(--rose),rgba(201,97,106,0.4));border-radius:4px 4px 0 0;height:62%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--text-soft);padding-top:6px;">
+              <span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">AMH Reserve</div></div>
+          <div class="card-body" style="text-align:center;">
+            <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:var(--sage);">2.8</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);margin-bottom:1rem;">ng/mL · Ovarian Reserve</div>
+            <div style="background:var(--warm-white);border-radius:10px;padding:1rem;text-align:left;font-size:0.82rem;color:var(--text-mid);line-height:1.6;">
+              ✅ Your AMH level of <strong>2.8 ng/mL</strong> indicates a <strong>healthy ovarian reserve</strong> for your age. Values above 1.0 ng/mL are generally considered reassuring.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SYMPTOMS PANEL ===== -->
+    <div class="panel" id="symptomsPanel">
+      <div class="analysis-form">
+        <h3>📊 Symptom Log — Last 7 Days</h3>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:0.8rem;margin-bottom:1.5rem;" id="symptomWeekGrid"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Most Frequent Symptoms</div></div>
+          <div class="card-body" id="freqSymptoms"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Add Symptom Entry</div></div>
+          <div class="card-body">
+            <div class="form-field"><label>Date</label><input type="date" value="2026-03-06"/></div>
+            <div class="form-field"><label>Symptom</label>
+              <select><option>Cramping</option><option>Bloating</option><option>Fatigue</option><option>Mood swings</option><option>Headache</option><option>Breast tenderness</option><option>Hot flashes</option><option>Discharge change</option></select>
+            </div>
+            <div class="form-field"><label>Severity (1–5)</label>
+              <select><option>1 - Minimal</option><option>2 - Mild</option><option value="3" selected>3 - Moderate</option><option>4 - Significant</option><option>5 - Severe</option></select>
+            </div>
+            <button class="btn-rose" style="width:100%;" onclick="showToast('✅ Symptom logged!')">Log Symptom</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TREATMENTS PANEL ===== -->
+    <div class="panel" id="treatmentsPanel">
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-size:0.88rem;color:var(--text-soft);max-width:600px;line-height:1.7;">Explore fertility treatment options available at our partner clinics. Each plan is personalised based on your AI risk profile and hormone levels.</div>
+      </div>
+      <div class="treatments-grid">
+        <div class="treatment-card" onclick="openModal('treatmentIVF')">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#F9ECEC,#F2D7D9);">🧬</div>
+          <div class="treatment-body">
+            <span class="treatment-tag ivf">IVF</span>
+            <div class="treatment-name">In Vitro Fertilisation</div>
+            <div class="treatment-desc">Eggs are fertilised outside the body and embryos are transferred to the uterus. Recommended for blocked tubes, low sperm count, or unexplained infertility.</div>
+            <div class="treatment-meta"><span>⏱ 4–6 weeks</span><span>✅ 40–50% success</span></div>
+          </div>
+        </div>
+        <div class="treatment-card" onclick="openModal('treatmentIUI')">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#F0EAF5,#E6D9ED);">💉</div>
+          <div class="treatment-body">
+            <span class="treatment-tag iui">IUI</span>
+            <div class="treatment-name">Intrauterine Insemination</div>
+            <div class="treatment-desc">Sperm is placed directly into the uterus around the time of ovulation. Less invasive than IVF, often a first-line treatment for mild infertility.</div>
+            <div class="treatment-meta"><span>⏱ 1–2 weeks</span><span>✅ 10–20% success</span></div>
+          </div>
+        </div>
+        <div class="treatment-card">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#EAF4EF,#D9EDE6);">💊</div>
+          <div class="treatment-body">
+            <span class="treatment-tag meds">Medications</span>
+            <div class="treatment-name">Ovulation Induction</div>
+            <div class="treatment-desc">Medications like Clomid, Letrozole, or injectable gonadotropins stimulate follicle development and ovulation in women with irregular cycles.</div>
+            <div class="treatment-meta"><span>⏱ 5–10 days</span><span>✅ 20–30% success</span></div>
+          </div>
+        </div>
+        <div class="treatment-card">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#FEF9EC,#F8EED0);">🌿</div>
+          <div class="treatment-body">
+            <span class="treatment-tag holistic">Holistic</span>
+            <div class="treatment-name">Lifestyle & Nutrition</div>
+            <div class="treatment-desc">Evidence-based dietary changes, supplements, stress reduction, and lifestyle modifications that improve fertility outcomes alongside medical treatment.</div>
+            <div class="treatment-meta"><span>⏱ Ongoing</span><span>✅ Complementary</span></div>
+          </div>
+        </div>
+        <div class="treatment-card">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#ECF4F9,#D9EAF3);">🥚</div>
+          <div class="treatment-body">
+            <span class="treatment-tag iui">Egg Preservation</span>
+            <div class="treatment-name">Oocyte Cryopreservation</div>
+            <div class="treatment-desc">Freezing eggs for future use. Recommended for those who wish to delay pregnancy while preserving fertility potential. Ideal before cancer treatment.</div>
+            <div class="treatment-meta"><span>⏱ 2–3 weeks</span><span>✅ Age-dependent</span></div>
+          </div>
+        </div>
+        <div class="treatment-card">
+          <div class="treatment-img-placeholder" style="background:linear-gradient(135deg,#F9ECF4,#F2D9EC);">🧪</div>
+          <div class="treatment-body">
+            <span class="treatment-tag ivf">PGT</span>
+            <div class="treatment-name">Preimplantation Genetic Testing</div>
+            <div class="treatment-desc">Testing embryos for chromosomal abnormalities before transfer, improving success rates and reducing miscarriage risk for IVF cycles.</div>
+            <div class="treatment-meta"><span>⏱ Add-on to IVF</span><span>✅ +10–15% success</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MEDICATIONS PANEL ===== -->
+    <div class="panel" id="medicationsPanel">
+      <div class="meds-today">
+        <h3>💊 Current Medication Plan</h3>
+        <div class="med-row">
+          <div class="med-icon" style="background:rgba(201,97,106,0.1);">💊</div>
+          <div class="med-info"><div class="med-name">Folic Acid 5mg</div><div class="med-details">Prescribed by Dr. Priya Nair · Start: Feb 1 · Ongoing</div></div>
+          <div class="med-time">8 AM daily</div>
+          <button class="btn-sm">Details</button>
+        </div>
+        <div class="med-row">
+          <div class="med-icon" style="background:rgba(155,107,130,0.1);">🌿</div>
+          <div class="med-info"><div class="med-name">Myo-Inositol 2g</div><div class="med-details">OTC supplement · PCOS support</div></div>
+          <div class="med-time">12 PM daily</div>
+          <button class="btn-sm">Details</button>
+        </div>
+        <div class="med-row">
+          <div class="med-icon" style="background:rgba(122,158,142,0.1);">💉</div>
+          <div class="med-info"><div class="med-name">CoQ10 600mg</div><div class="med-details">Antioxidant · Egg quality support</div></div>
+          <div class="med-time">8 PM daily</div>
+          <button class="btn-sm">Details</button>
+        </div>
+        <div class="med-row">
+          <div class="med-icon" style="background:rgba(218,165,32,0.1);">🌞</div>
+          <div class="med-info"><div class="med-name">Vitamin D3 2000 IU</div><div class="med-details">Deficiency correction · Dr. Kavitha Sharma</div></div>
+          <div class="med-time">8 AM daily</div>
+          <button class="btn-sm">Details</button>
+        </div>
+        <div style="margin-top:1rem;"><button class="btn-rose" onclick="openModal('addMed')">+ Add Medication</button></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Medication Adherence — This Month</div></div>
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:2rem;">
+            <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:var(--sage);">91%</div><div style="font-size:0.78rem;color:var(--text-soft);">Adherence Rate</div></div>
+            <div style="flex:1;">
+              <div style="display:flex;flex-wrap:wrap;gap:4px;" id="adherenceGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== IVF JOURNEY PANEL ===== -->
+    <div class="panel" id="ivfPanel">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><div><div class="card-title">IVF Treatment Journey</div><div class="card-sub">Cycle 1 · Started February 2026</div></div><span class="appt-status confirmed" style="font-size:0.8rem;padding:0.4rem 0.8rem;">In Progress</span></div>
+        <div class="card-body">
+          <div class="journey-stepper">
+            <div class="journey-step done"><div class="journey-step-circle">✓</div><div class="journey-step-label">Baseline Assessment</div></div>
+            <div class="journey-step done"><div class="journey-step-circle">✓</div><div class="journey-step-label">Stimulation Protocol</div></div>
+            <div class="journey-step done"><div class="journey-step-circle">✓</div><div class="journey-step-label">Follicle Monitoring</div></div>
+            <div class="journey-step current"><div class="journey-step-circle">🌸</div><div class="journey-step-label">Egg Retrieval</div></div>
+            <div class="journey-step"><div class="journey-step-circle">5</div><div class="journey-step-label">Fertilisation</div></div>
+            <div class="journey-step"><div class="journey-step-circle">6</div><div class="journey-step-label">Embryo Culture</div></div>
+            <div class="journey-step"><div class="journey-step-circle">7</div><div class="journey-step-label">Transfer</div></div>
+            <div class="journey-step"><div class="journey-step-circle">8</div><div class="journey-step-label">Pregnancy Test</div></div>
+          </div>
+          <div style="background:var(--rose-pale);border-radius:12px;padding:1.2rem;border:1px solid rgba(201,97,106,0.2);">
+            <div style="font-weight:700;color:var(--rose);margin-bottom:0.4rem;">📍 Current: Egg Retrieval — Scheduled Mar 9</div>
+            <div style="font-size:0.85rem;color:var(--text-mid);line-height:1.6;">Your follicle scan showed 3 follicles ≥18mm. Trigger shot (hCG) administered last night. Egg retrieval is scheduled for <strong>March 9 at 10:30 AM</strong> at Apollo Fertility. Please fast from midnight before the procedure.</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Follicle Development</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="display:flex;align-items:center;gap:0.8rem;"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--mauve));color:white;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">R1</div><div style="flex:1;"><div style="font-size:0.82rem;font-weight:600;">Right Ovary · Follicle 1</div><div style="background:var(--blush);height:6px;border-radius:3px;margin-top:4px;"><div style="background:var(--rose);width:88%;height:100%;border-radius:3px;"></div></div></div><div style="font-size:0.82rem;font-weight:700;color:var(--rose);">22mm ✅</div></div>
+              <div style="display:flex;align-items:center;gap:0.8rem;"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--mauve));color:white;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">R2</div><div style="flex:1;"><div style="font-size:0.82rem;font-weight:600;">Right Ovary · Follicle 2</div><div style="background:var(--blush);height:6px;border-radius:3px;margin-top:4px;"><div style="background:var(--rose);width:78%;height:100%;border-radius:3px;"></div></div></div><div style="font-size:0.82rem;font-weight:700;color:var(--rose);">19mm ✅</div></div>
+              <div style="display:flex;align-items:center;gap:0.8rem;"><div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--mauve),var(--sage));color:white;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;">L1</div><div style="flex:1;"><div style="font-size:0.82rem;font-weight:600;">Left Ovary · Follicle 1</div><div style="background:var(--blush);height:6px;border-radius:3px;margin-top:4px;"><div style="background:var(--sage);width:72%;height:100%;border-radius:3px;"></div></div></div><div style="font-size:0.82rem;font-weight:700;color:var(--sage);">18mm ✅</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Stimulation Medications</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="padding:0.8rem;background:var(--warm-white);border-radius:10px;border:1px solid var(--border);">
+                <div style="font-weight:700;font-size:0.85rem;">Gonal-F 150 IU</div>
+                <div style="font-size:0.75rem;color:var(--text-soft);">Injection · Days 1–9 · Completed ✅</div>
+              </div>
+              <div style="padding:0.8rem;background:var(--warm-white);border-radius:10px;border:1px solid var(--border);">
+                <div style="font-weight:700;font-size:0.85rem;">Cetrotide 0.25mg</div>
+                <div style="font-size:0.75rem;color:var(--text-soft);">Injection · Days 6–9 · Completed ✅</div>
+              </div>
+              <div style="padding:0.8rem;background:rgba(201,97,106,0.05);border-radius:10px;border:1px solid rgba(201,97,106,0.2);">
+                <div style="font-weight:700;font-size:0.85rem;color:var(--rose);">hCG Trigger (Ovitrelle)</div>
+                <div style="font-size:0.75rem;color:var(--text-soft);">10,000 IU · Mar 7 10PM · Administered ✅</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DOCTORS PANEL ===== -->
+    <div class="panel" id="doctorsPanel">
+      <div class="doctors-grid">
+        <div class="doctor-card">
+          <div class="doctor-avatar">👩‍⚕️</div>
+          <div class="doctor-name">Dr. Priya Nair</div>
+          <div class="doctor-specialty">Reproductive Endocrinologist</div>
+          <div class="doctor-hospital">Apollo Fertility, Chennai</div>
+          <div class="doctor-rating">⭐ 4.9 (128 reviews)</div>
+          <div class="doctor-availability">
+            <span class="avail-slot">Mon 10am</span>
+            <span class="avail-slot taken">Tue 9am</span>
+            <span class="avail-slot">Wed 11am</span>
+            <span class="avail-slot">Fri 3pm</span>
+          </div>
+          <button class="btn-rose" style="width:100%;font-size:0.8rem;" onclick="openModal('bookAppt')">Book Appointment</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-avatar">👩‍⚕️</div>
+          <div class="doctor-name">Dr. Kavitha Sharma</div>
+          <div class="doctor-specialty">OB-GYN & Fertility Specialist</div>
+          <div class="doctor-hospital">Cloudnine Hospital, Chennai</div>
+          <div class="doctor-rating">⭐ 4.8 (96 reviews)</div>
+          <div class="doctor-availability">
+            <span class="avail-slot">Mon 2pm</span>
+            <span class="avail-slot">Tue 4pm</span>
+            <span class="avail-slot taken">Thu 10am</span>
+            <span class="avail-slot">Sat 9am</span>
+          </div>
+          <button class="btn-rose" style="width:100%;font-size:0.8rem;" onclick="openModal('bookAppt')">Book Appointment</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-avatar">👨‍⚕️</div>
+          <div class="doctor-name">Dr. Arjun Menon</div>
+          <div class="doctor-specialty">Andrologist & IVF Specialist</div>
+          <div class="doctor-hospital">CRAFT IVF, Chennai</div>
+          <div class="doctor-rating">⭐ 4.7 (74 reviews)</div>
+          <div class="doctor-availability">
+            <span class="avail-slot taken">Mon 9am</span>
+            <span class="avail-slot">Wed 2pm</span>
+            <span class="avail-slot">Thu 4pm</span>
+            <span class="avail-slot">Fri 11am</span>
+          </div>
+          <button class="btn-rose" style="width:100%;font-size:0.8rem;" onclick="openModal('bookAppt')">Book Appointment</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-avatar">👩‍⚕️</div>
+          <div class="doctor-name">Dr. Meena Krishnan</div>
+          <div class="doctor-specialty">Nutritionist & Fertility Coach</div>
+          <div class="doctor-hospital">FertiliSense Virtual Clinic</div>
+          <div class="doctor-rating">⭐ 5.0 (52 reviews)</div>
+          <div class="doctor-availability">
+            <span class="avail-slot">Daily · Video</span>
+            <span class="avail-slot">Chat available</span>
+          </div>
+          <button class="btn-rose" style="width:100%;font-size:0.8rem;" onclick="openModal('bookAppt')">Book Appointment</button>
+        </div>
+        <div class="doctor-card">
+          <div class="doctor-avatar">👩‍⚕️</div>
+          <div class="doctor-name">Dr. Sunitha Reddy</div>
+          <div class="doctor-specialty">Psychologist · Fertility Counsellor</div>
+          <div class="doctor-hospital">MindBloom Wellness</div>
+          <div class="doctor-rating">⭐ 4.9 (88 reviews)</div>
+          <div class="doctor-availability">
+            <span class="avail-slot">Tue 5pm</span>
+            <span class="avail-slot">Thu 6pm</span>
+            <span class="avail-slot">Sat 10am</span>
+          </div>
+          <button class="btn-rose" style="width:100%;font-size:0.8rem;" onclick="openModal('bookAppt')">Book Appointment</button>
+        </div>
+        <div class="doctor-card" style="border-style:dashed;cursor:pointer;" onclick="showToast('🔍 Searching specialist directory...')">
+          <div class="doctor-avatar" style="background:var(--blush);">➕</div>
+          <div class="doctor-name" style="color:var(--text-soft);">Find More Specialists</div>
+          <div class="doctor-specialty">Browse by specialty, location, or availability</div>
+          <div style="margin-top:1rem;font-size:0.78rem;color:var(--text-soft);">500+ verified fertility specialists across India</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== APPOINTMENTS PANEL ===== -->
+    <div class="panel" id="appointmentsPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+        <div></div>
+        <button class="btn-rose" onclick="openModal('bookAppt')">+ Book New Appointment</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Upcoming Appointments</div></div>
+        <div class="card-body">
+          <div class="appt-list" id="fullApptList"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="card-header"><div class="card-title">Past Appointments</div></div>
+        <div class="card-body" id="pastApptList"></div>
+      </div>
+    </div>
+
+    <!-- ===== NUTRITION PANEL ===== -->
+    <div class="panel" id="nutritionPanel">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><div><div class="card-title">Fertility-Boosting Nutrition Guide</div><div class="card-sub">Evidence-based recommendations for your cycle phase</div></div></div>
+        <div class="card-body">
+          <div style="background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;">
+            <div style="font-weight:700;color:var(--sage);margin-bottom:0.4rem;">🌸 Ovulation Phase Nutrition Tips</div>
+            <div style="font-size:0.85rem;color:var(--text-mid);line-height:1.7;">During your fertile window (Days 12–16), focus on antioxidant-rich foods that support egg quality. Increase intake of leafy greens, berries, and foods rich in zinc and selenium. Stay well-hydrated — aim for 2.5L water daily.</div>
+          </div>
+          <div class="food-grid">
+            <div class="food-item"><span class="food-emoji">🥬</span><div class="food-name">Spinach</div><div class="food-benefit">Iron & folate for egg development</div></div>
+            <div class="food-item"><span class="food-emoji">🫐</span><div class="food-name">Blueberries</div><div class="food-benefit">Antioxidants protect eggs from oxidative stress</div></div>
+            <div class="food-item"><span class="food-emoji">🐟</span><div class="food-name">Salmon</div><div class="food-benefit">Omega-3 for hormone balance</div></div>
+            <div class="food-item"><span class="food-emoji">🥚</span><div class="food-name">Eggs</div><div class="food-benefit">Choline & protein for fertility</div></div>
+            <div class="food-item"><span class="food-emoji">🥑</span><div class="food-name">Avocado</div><div class="food-benefit">Healthy fats for hormone production</div></div>
+            <div class="food-item"><span class="food-emoji">🌰</span><div class="food-name">Walnuts</div><div class="food-benefit">Omega-3, antioxidants, selenium</div></div>
+            <div class="food-item"><span class="food-emoji">🫘</span><div class="food-name">Lentils</div><div class="food-benefit">Plant protein & folic acid</div></div>
+            <div class="food-item"><span class="food-emoji">🧄</span><div class="food-name">Garlic</div><div class="food-benefit">Selenium, antioxidant properties</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <div class="card"><div class="card-header"><div class="card-title">Foods to Avoid</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="padding:0.7rem 1rem;background:rgba(201,97,106,0.05);border:1px solid rgba(201,97,106,0.15);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">❌ Trans fats (processed foods, margarine)</div>
+              <div style="padding:0.7rem 1rem;background:rgba(201,97,106,0.05);border:1px solid rgba(201,97,106,0.15);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">❌ Excess alcohol — reduces egg quality</div>
+              <div style="padding:0.7rem 1rem;background:rgba(201,97,106,0.05);border:1px solid rgba(201,97,106,0.15);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">❌ High-mercury fish (swordfish, tilefish)</div>
+              <div style="padding:0.7rem 1rem;background:rgba(201,97,106,0.05);border:1px solid rgba(201,97,106,0.15);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">❌ Excessive caffeine (>200mg/day)</div>
+              <div style="padding:0.7rem 1rem;background:rgba(201,97,106,0.05);border:1px solid rgba(201,97,106,0.15);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">❌ Refined sugars — disrupt insulin/hormones</div>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title">Supplement Stack</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:0.6rem;">
+              <div style="padding:0.7rem 1rem;background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">✅ Folic Acid 400–800mcg — neural tube support</div>
+              <div style="padding:0.7rem 1rem;background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">✅ CoQ10 600mg — mitochondrial support</div>
+              <div style="padding:0.7rem 1rem;background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">✅ Vitamin D3 2000 IU — hormone regulation</div>
+              <div style="padding:0.7rem 1rem;background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">✅ Omega-3 DHA/EPA — anti-inflammatory</div>
+              <div style="padding:0.7rem 1rem;background:rgba(122,158,142,0.08);border:1px solid rgba(122,158,142,0.2);border-radius:10px;font-size:0.82rem;color:var(--text-mid);">✅ Myo-Inositol 2g — insulin sensitivity (PCOS)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== JOURNAL PANEL ===== -->
+    <div class="panel" id="journalPanel">
+      <div class="journal-write">
+        <h3>📖 Today's Entry — March 6, 2026</h3>
+        <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.8rem;font-size:0.82rem;color:var(--text-soft);">How are you feeling today?</div>
+        <div class="mood-selector">
+          <button class="mood-btn selected" onclick="selectMood(this)">😊</button>
+          <button class="mood-btn" onclick="selectMood(this)">😌</button>
+          <button class="mood-btn" onclick="selectMood(this)">😔</button>
+          <button class="mood-btn" onclick="selectMood(this)">😰</button>
+          <button class="mood-btn" onclick="selectMood(this)">😤</button>
+          <button class="mood-btn" onclick="selectMood(this)">🥹</button>
+        </div>
+        <textarea placeholder="Write about how you're feeling today, any symptoms, hopes, or thoughts about your fertility journey...">Feeling hopeful today — Day 14! The follicle scan went well and the doctor said everything looks good. A bit nervous about the egg retrieval next week but trying to stay positive. Taking my supplements regularly and feeling more energetic lately.</textarea>
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <button class="btn-sm" onclick="toggleSymptom(this)">🌸 Hopeful</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">💪 Energetic</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">😰 Anxious</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">🤞 Optimistic</button>
+        </div>
+        <button class="btn-rose" onclick="showToast('📖 Journal entry saved!')">Save Entry</button>
+      </div>
+      <div>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:600;margin-bottom:1rem;">Previous Entries</h3>
+        <div class="journal-entry">
+          <div class="journal-date"><span class="journal-mood">😌</span>March 3, 2026 · Day 11</div>
+          <div class="journal-text">Had my CD10 scan today. Two follicles growing well on the right side. Dr. Nair says to come back in 3 days. Feeling calm and patient. My yoga practice is really helping with the anxiety.</div>
+          <div class="journal-tags"><span class="journal-tag">Calm</span><span class="journal-tag">Scan day</span><span class="journal-tag">Hopeful</span></div>
+        </div>
+        <div class="journal-entry">
+          <div class="journal-date"><span class="journal-mood">😰</span>February 28, 2026 · Day 6</div>
+          <div class="journal-text">Started stimulation injections. A bit nervous about doing the injections myself but the nurse showed me twice. Abdomen is a little tender. Husband is being so supportive — made me a special dinner.</div>
+          <div class="journal-tags"><span class="journal-tag">Injections started</span><span class="journal-tag">Tender</span><span class="journal-tag">Supported</span></div>
+        </div>
+        <div class="journal-entry">
+          <div class="journal-date"><span class="journal-mood">🥹</span>February 22, 2026 · Day 1</div>
+          <div class="journal-text">Starting IVF Cycle 1 today. Feeling a mix of excitement and nervousness. Dr. Nair was very reassuring during the consultation. Writing this so I can look back one day and remember this beginning.</div>
+          <div class="journal-tags"><span class="journal-tag">IVF start</span><span class="journal-tag">New cycle</span><span class="journal-tag">Emotional</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RESOURCES PANEL ===== -->
+    <div class="panel" id="resourcesPanel">
+      <div class="resources-grid">
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#F9ECEC,#F2D7D9);">📖</div>
+          <div class="resource-body">
+            <div class="resource-cat">Guide</div>
+            <div class="resource-title">Understanding IVF: A Complete Guide for Patients</div>
+            <div class="resource-desc">Everything you need to know about IVF treatment, from consultation to embryo transfer. Covers success rates, risks, and what to expect at each stage.</div>
+            <div class="resource-meta"><span>15 min read</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Read</button></div>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#EAF4EF,#D9EDE6);">🎧</div>
+          <div class="resource-body">
+            <div class="resource-cat">Podcast</div>
+            <div class="resource-title">The Fertility Journey: Managing Emotional Wellbeing</div>
+            <div class="resource-desc">Dr. Sunitha Reddy discusses the psychological aspects of fertility treatment and evidence-based coping strategies for the two-week wait and beyond.</div>
+            <div class="resource-meta"><span>42 min episode</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Listen</button></div>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#F0EAF5,#E6D9ED);">🎥</div>
+          <div class="resource-body">
+            <div class="resource-cat">Video</div>
+            <div class="resource-title">How to Self-Administer Fertility Injections</div>
+            <div class="resource-desc">Step-by-step video guide on safely administering subcutaneous fertility injections at home, including preparation, injection technique, and storage.</div>
+            <div class="resource-meta"><span>8 min video</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Watch</button></div>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#FEF9EC,#F8EED0);">🤝</div>
+          <div class="resource-body">
+            <div class="resource-cat">Community</div>
+            <div class="resource-title">FertiliSense Support Community</div>
+            <div class="resource-desc">Connect with thousands of women on their fertility journey. Share experiences, ask questions, and find support from those who truly understand.</div>
+            <div class="resource-meta"><span>12,400 members</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Join</button></div>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#ECF4F9,#D9EAF3);">💬</div>
+          <div class="resource-body">
+            <div class="resource-cat">FAQ</div>
+            <div class="resource-title">PCOS & Fertility: Your Questions Answered</div>
+            <div class="resource-desc">Comprehensive answers to the most frequently asked questions about polycystic ovary syndrome, its impact on fertility, and treatment approaches.</div>
+            <div class="resource-meta"><span>20 min read</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Read</button></div>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-img-placeholder" style="background:linear-gradient(135deg,#F9ECF4,#F2D9EC);">🧘</div>
+          <div class="resource-body">
+            <div class="resource-cat">Wellness</div>
+            <div class="resource-title">Yoga & Meditation for Fertility</div>
+            <div class="resource-desc">Gentle yoga sequences and mindfulness practices specifically designed to reduce stress, improve pelvic circulation, and support fertility treatment outcomes.</div>
+            <div class="resource-meta"><span>6-week program</span><button class="btn-sm rose" style="font-size:0.7rem;padding:0.3rem 0.8rem;">Start</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NOTIFICATIONS PANEL ===== -->
+    <div class="panel" id="notificationsPanel">
+      <div class="notif-list">
+        <div class="notif-item unread">
+          <div class="notif-icon">🌸</div>
+          <div class="notif-content"><h4>Fertile Window Begins Today!</h4><p>Day 14 of your cycle — your peak fertility window starts now. Ovulation expected on March 15.</p></div>
+          <div class="notif-time">9:00 AM</div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon">💊</div>
+          <div class="notif-content"><h4>Medication Reminder</h4><p>Time to take your CoQ10 600mg with dinner at 8:00 PM.</p></div>
+          <div class="notif-time">7:45 PM</div>
+        </div>
+        <div class="notif-item unread">
+          <div class="notif-icon">📅</div>
+          <div class="notif-content"><h4>Appointment in 3 Days</h4><p>Follicle Scan with Dr. Priya Nair on March 9 at 10:30 AM · Apollo Fertility.</p></div>
+          <div class="notif-time">Yesterday</div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon">🔬</div>
+          <div class="notif-content"><h4>Hormone Panel Results Available</h4><p>Your March 1 blood panel results have been reviewed by Dr. Nair. AMH: 2.8 ng/mL — Good reserve.</p></div>
+          <div class="notif-time">Mar 3</div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon">🧬</div>
+          <div class="notif-content"><h4>IVF Cycle Update</h4><p>Your follicle monitoring scan showed 3 mature follicles. Trigger shot protocol sent to your pharmacy.</p></div>
+          <div class="notif-time">Mar 7</div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon">🎯</div>
+          <div class="notif-content"><h4>AI Risk Assessment Complete</h4><p>Your latest FertiliSense analysis shows Low Risk status. Health score: 78/100.</p></div>
+          <div class="notif-time">Mar 6</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Sidebar backdrop for mobile -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+<!-- ===== MODALS ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+  <!-- Book Appointment Modal -->
+  <div class="modal" id="modalBookAppt" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">📅 Book Appointment</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- EmailJS Config Panel (shown only if not configured) -->
+      <div id="emailjsSetupPanel" style="background:linear-gradient(135deg,rgba(201,97,106,0.06),rgba(155,107,130,0.06));border:1.5px solid rgba(201,97,106,0.25);border-radius:14px;padding:1.2rem;margin-bottom:1.5rem;">
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.8rem;">
+          <span style="font-size:1.2rem;">⚙️</span>
+          <strong style="font-size:0.9rem;color:var(--rose);">One-Time Email Setup</strong>
+          <span id="emailjsConfiguredBadge" style="display:none;margin-left:auto;background:rgba(122,158,142,0.15);color:var(--sage);font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid rgba(122,158,142,0.3);">✅ Configured</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-mid);line-height:1.6;margin-bottom:1rem;">
+          To receive real emails, enter your free <a href="https://www.emailjs.com" target="_blank" style="color:var(--rose);font-weight:600;">EmailJS</a> credentials.
+          <br><strong>Free account: 200 emails/month · No backend needed.</strong>
+          <br><span style="font-size:0.72rem;color:var(--text-soft);">Sign up → Email Services → Add Gmail → Email Templates → Create template → Copy IDs below.</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:0.8rem;">
+          <div class="form-field" style="margin:0;">
+            <label style="font-size:0.7rem;">Public Key</label>
+            <input type="text" id="ejs_pubkey" placeholder="e.g. user_XXXXXXXXXXXX" style="font-size:0.8rem;"/>
+          </div>
+          <div class="form-field" style="margin:0;">
+            <label style="font-size:0.7rem;">Service ID</label>
+            <input type="text" id="ejs_service" placeholder="e.g. service_XXXXXXX" style="font-size:0.8rem;"/>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:0.8rem;">
+          <label style="font-size:0.7rem;">Template ID</label>
+          <input type="text" id="ejs_template" placeholder="e.g. template_XXXXXXX" style="font-size:0.8rem;"/>
+        </div>
+        <div style="font-size:0.72rem;color:var(--text-soft);background:rgba(255,255,255,0.7);border-radius:8px;padding:0.7rem;margin-bottom:0.8rem;border:1px solid var(--border);">
+          <strong style="color:var(--text-mid);">📋 Your EmailJS template must have these variables:</strong><br>
+          <code style="color:var(--rose);">{{to_email}}</code> · <code style="color:var(--rose);">{{to_name}}</code> · <code style="color:var(--rose);">{{appt_type}}</code> · <code style="color:var(--rose);">{{doctor}}</code> · <code style="color:var(--rose);">{{appt_date}}</code> · <code style="color:var(--rose);">{{appt_time}}</code> · <code style="color:var(--rose);">{{notes}}</code>
+        </div>
+        <button onclick="saveEmailJSConfig()" style="width:100%;padding:0.6rem;background:linear-gradient(135deg,var(--rose),var(--mauve));color:white;border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;">Save Email Configuration</button>
+      </div>
+
+      <!-- Booking Form -->
+      <div class="form-field">
+        <label>Your Email Address</label>
+        <input type="email" id="bookingEmail" placeholder="yourname@gmail.com"/>
+        <div id="bookingEmailError" style="color:var(--rose);font-size:0.75rem;margin-top:0.3rem;display:none;">Please enter a valid email address.</div>
+      </div>
+      <div class="form-field">
+        <label>Your Name</label>
+        <input type="text" id="bookingName" placeholder="Your full name"/>
+      </div>
+      <div class="form-field"><label>Appointment Type</label>
+        <select id="bookingType">
+          <option>Follicle Monitoring Scan</option>
+          <option>Hormone Blood Panel</option>
+          <option>IVF Consultation</option>
+          <option>IUI Procedure</option>
+          <option>Nutrition Consultation</option>
+          <option>Counselling Session</option>
+        </select>
+      </div>
+      <div class="form-field"><label>Doctor / Specialist</label>
+        <select id="bookingDoctor">
+          <option>Dr. Priya Nair — Reproductive Endocrinologist</option>
+          <option>Dr. Kavitha Sharma — OB-GYN</option>
+          <option>Dr. Arjun Menon — Andrologist</option>
+          <option>Dr. Meena Krishnan — Nutritionist</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-field"><label>Preferred Date</label><input type="date" id="bookingDate" value="2026-03-09"/></div>
+        <div class="form-field"><label>Preferred Time</label>
+          <select id="bookingTime">
+            <option>9:00 AM</option><option>10:00 AM</option>
+            <option selected>10:30 AM</option><option>11:00 AM</option>
+            <option>2:00 PM</option><option>3:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field"><label>Notes for Doctor</label>
+        <input type="text" id="bookingNotes" placeholder="Any specific concerns or questions..."/>
+      </div>
+
+      <button class="btn-rose" id="bookingSubmitBtn" style="width:100%;margin-top:0.5rem;" onclick="confirmBooking()">
+        📧 Confirm & Send Confirmation Email
+      </button>
+      <div id="bookingSendingStatus" style="display:none;text-align:center;margin-top:0.8rem;font-size:0.82rem;color:var(--text-soft);">
+        <span id="bookingSpinner">⏳ Sending email...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Treatment IVF Modal -->
+  <div class="modal" id="modalTreatmentIVF" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">🧬 IVF Treatment Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(201,97,106,0.05);border-radius:12px;padding:1.2rem;border:1px solid rgba(201,97,106,0.2);margin-bottom:1.5rem;">
+        <div style="font-weight:700;color:var(--rose);margin-bottom:0.5rem;">In Vitro Fertilisation (IVF)</div>
+        <div style="font-size:0.85rem;color:var(--text-mid);line-height:1.7;">IVF involves stimulating the ovaries to produce multiple eggs, retrieving them, fertilising with sperm in the laboratory, and transferring the best embryo(s) to the uterus.</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;">
+        <div style="padding:1rem;background:var(--warm-white);border-radius:10px;border:1px solid var(--border);text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--rose);">40-50%</div><div style="font-size:0.75rem;color:var(--text-soft);">Success rate (age &lt;35)</div></div>
+        <div style="padding:1rem;background:var(--warm-white);border-radius:10px;border:1px solid var(--border);text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--mauve);">4-6 wks</div><div style="font-size:0.75rem;color:var(--text-soft);">Full cycle duration</div></div>
+      </div>
+      <div style="margin-bottom:1rem;font-size:0.85rem;color:var(--text-mid);line-height:1.7;"><strong>Who is it for?</strong> Blocked fallopian tubes, male factor infertility, PCOS, unexplained infertility, recurrent miscarriage, genetic screening (PGT).</div>
+      <button class="btn-rose" style="width:100%;" onclick="closeModal();showPanel('ivf');showToast('🧬 Opening your IVF journey tracker')">View My IVF Journey</button>
+    </div>
+  </div>
+
+  <!-- IUI Treatment Modal -->
+  <div class="modal" id="modalTreatmentIUI" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">💉 IUI Treatment Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(155,107,130,0.05);border-radius:12px;padding:1.2rem;border:1px solid rgba(155,107,130,0.2);margin-bottom:1.5rem;">
+        <div style="font-weight:700;color:var(--mauve);margin-bottom:0.5rem;">Intrauterine Insemination (IUI)</div>
+        <div style="font-size:0.85rem;color:var(--text-mid);line-height:1.7;">A procedure where washed sperm is placed directly into the uterus around ovulation to increase chances of fertilisation. Often combined with ovulation-stimulating medications.</div>
+      </div>
+      <button class="btn-rose" style="width:100%;" onclick="closeModal();openModal('bookAppt')">Book IUI Consultation</button>
+    </div>
+  </div>
+
+  <!-- Upload Blood Report Modal -->
+  <div class="modal" id="modalUploadBlood" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">🔬 Upload Blood Report</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="border:2px dashed var(--border);border-radius:14px;padding:3rem;text-align:center;margin-bottom:1.5rem;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--rose-light)'" onmouseout="this.style.borderColor='var(--border)'" onclick="showToast('📁 File upload feature — connect your device')">
+        <div style="font-size:2.5rem;margin-bottom:0.8rem;">📋</div>
+        <div style="font-weight:700;color:var(--text-dark);margin-bottom:0.3rem;">Drop your blood report here</div>
+        <div style="font-size:0.78rem;color:var(--text-soft);">PDF, JPG, PNG · Max 10MB · AI will auto-extract values</div>
+      </div>
+      <div class="form-field"><label>Or enter report date</label><input type="date" value="2026-03-06"/></div>
+      <button class="btn-rose" style="width:100%;" onclick="closeModal();showToast('✅ Report uploaded & analysed by AI!')">Upload & Analyse</button>
+    </div>
+  </div>
+
+  <!-- Add Medication Modal -->
+  <div class="modal" id="modalAddMed" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">💊 Add Medication</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field"><label>Medication Name</label><input type="text" placeholder="e.g. Letrozole 2.5mg"/></div>
+      <div class="form-field"><label>Prescribed by</label><select><option>Dr. Priya Nair</option><option>Dr. Kavitha Sharma</option><option>Self / OTC</option></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-field"><label>Dosage</label><input type="text" placeholder="e.g. 1 tablet"/></div>
+        <div class="form-field"><label>Frequency</label><select><option>Once daily</option><option>Twice daily</option><option>Three times daily</option><option>Weekly</option></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-field"><label>Start Date</label><input type="date" value="2026-03-06"/></div>
+        <div class="form-field"><label>End Date (optional)</label><input type="date"/></div>
+      </div>
+      <button class="btn-rose" style="width:100%;margin-top:0.5rem;" onclick="closeModal();showToast('💊 Medication added to your plan!')">Add Medication</button>
+    </div>
+  </div>
+
+  <!-- Log Symptom Modal -->
+  <div class="modal" id="modalLogSymptom" style="display:none;">
+    <div class="modal-header">
+      <div class="modal-title">📝 Log Today's Data</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field"><label>Basal Body Temperature (°C)</label><input type="number" placeholder="36.5" step="0.05"/></div>
+      <div class="form-field"><label>Cervical Mucus</label><select><option>Dry</option><option>Sticky</option><option>Creamy</option><option>Watery</option><option>Egg-white (fertile)</option></select></div>
+      <div class="form-field"><label>Symptoms (select all that apply)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.5rem;">
+          <button class="btn-sm" onclick="toggleSymptom(this)">Cramping</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">Bloating</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">Fatigue</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">Breast tenderness</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">Headache</button>
+          <button class="btn-sm" onclick="toggleSymptom(this)">Mood changes</button>
+        </div>
+      </div>
+      <div class="form-field"><label>Energy Level</label><select><option>Very low</option><option>Low</option><option>Normal</option><option selected>Good</option><option>High</option></select></div>
+      <button class="btn-rose" style="width:100%;margin-top:0.5rem;" onclick="closeModal();showToast('✅ Today\'s data logged successfully!')">Save Daily Log</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast">
+  <span id="toastIcon">✅</span>
+  <span id="toastMsg">Action completed</span>
+</div>
+
+<script>
+// ===== INIT =====
+let currentUser = { name: 'Sarah Mitchell', role: 'Patient', avatar: 'S' };
+let currentPanel = 'dashboard';
+let selectedMoods = [];
+
+document.addEventListener('DOMContentLoaded', () => {
+  setDate();
+  buildCycleChart();
+  buildCalendar();
+  buildHormoneTable();
+  buildAdherenceGrid();
+  buildSymptomWeekGrid();
+  buildFreqSymptoms();
+  buildFullAppts();
+});
+
+function setDate() {
+  const now = new Date(2026, 2, 6); // March 6 2026
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('todayDate').textContent = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+  document.getElementById('todayDay').textContent = days[now.getDay()];
+}
+
+// ===== AUTH =====
+function switchTab(type) {
+  document.querySelectorAll('.form-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function handleLogin() {
+  const emailInput = document.getElementById('loginEmail');
+  const passInput = document.getElementById('loginPassword');
+  const emailError = document.getElementById('emailError');
+  const passError = document.getElementById('passError');
+  
+  let valid = true;
+  emailError.style.display = 'none';
+  passError.style.display = 'none';
+  
+  if (!validateEmail(emailInput.value.trim())) {
+    emailError.style.display = 'block';
+    emailInput.style.borderColor = 'var(--rose)';
+    valid = false;
+  } else {
+    emailInput.style.borderColor = '';
+  }
+  
+  if (passInput.value.length < 6) {
+    passError.style.display = 'block';
+    passInput.style.borderColor = 'var(--rose)';
+    valid = false;
+  } else {
+    passInput.style.borderColor = '';
+  }
+  
+  if (!valid) return;
+  
+  // Extract name from email (part before @)
+  const emailPart = emailInput.value.trim().split('@')[0];
+  const nameParts = emailPart.replace(/[._\-]/g, ' ').split(' ');
+  const displayName = nameParts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+  
+  login(displayName, 'Patient');
+}
+
+function demoLogin() {
+  login('Sarah Mitchell', 'Patient');
+}
+
+function login(name, role) {
+  currentUser = { name, role, avatar: name.charAt(0).toUpperCase(), email: (document.getElementById('loginEmail')?.value || 'demo@fertili.sense') };
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('loginPage').style.display = '';
+  document.getElementById('appPage').classList.add('active');
+  document.getElementById('appPage').style.display = '';
+  document.getElementById('userName').textContent = name;
+  document.getElementById('userRole').textContent = `${role} · Cycle Day 14`;
+  document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('wBannerName').textContent = name + ' 🌸';
+  // Pre-fill booking email and name with login details
+  const loginEmail = document.getElementById('loginEmail')?.value;
+  if (loginEmail && document.getElementById('bookingEmail')) {
+    document.getElementById('bookingEmail').value = loginEmail;
+  }
+  if (document.getElementById('bookingName')) {
+    document.getElementById('bookingName').value = name;
+  }
+  showToast('🌸 Welcome back, ' + name + '!');
+}
+
+function logout() {
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('appPage').style.display = 'none';
+  document.getElementById('loginPage').style.display = '';
+  document.getElementById('loginPage').classList.add('active');
+}
+
+function showRegister() {
+  document.getElementById('signInPanel').style.display = 'none';
+  document.getElementById('registerPanel').style.display = 'block';
+}
+
+function showSignIn() {
+  document.getElementById('registerPanel').style.display = 'none';
+  document.getElementById('signInPanel').style.display = 'block';
+}
+
+function handleRegister() {
+  const firstName = document.getElementById('regFirstName').value.trim();
+  const lastName  = document.getElementById('regLastName').value.trim();
+  const email     = document.getElementById('regEmail').value.trim();
+  const dob       = document.getElementById('regDob').value;
+  const password  = document.getElementById('regPassword').value;
+  const confirm   = document.getElementById('regConfirmPassword').value;
+  const consent   = document.getElementById('regConsent').checked;
+  const role      = document.getElementById('regRole').value;
+
+  const errorIds = ['regFirstNameError','regLastNameError','regEmailError','regDobError','regPasswordError','regConfirmError','regConsentError'];
+  errorIds.forEach(id => { document.getElementById(id).style.display = 'none'; });
+  const inputIds = ['regFirstName','regLastName','regEmail','regDob','regPassword','regConfirmPassword'];
+  inputIds.forEach(id => { document.getElementById(id).style.borderColor = ''; });
+
+  let valid = true;
+  if (!firstName) { document.getElementById('regFirstNameError').style.display='block'; document.getElementById('regFirstName').style.borderColor='var(--rose)'; valid=false; }
+  if (!lastName)  { document.getElementById('regLastNameError').style.display='block';  document.getElementById('regLastName').style.borderColor='var(--rose)';  valid=false; }
+  if (!validateEmail(email)) { document.getElementById('regEmailError').style.display='block'; document.getElementById('regEmail').style.borderColor='var(--rose)'; valid=false; }
+  if (!dob) { document.getElementById('regDobError').style.display='block'; document.getElementById('regDob').style.borderColor='var(--rose)'; valid=false; }
+  if (password.length < 6) { document.getElementById('regPasswordError').style.display='block'; document.getElementById('regPassword').style.borderColor='var(--rose)'; valid=false; }
+  if (confirm !== password) { document.getElementById('regConfirmError').style.display='block'; document.getElementById('regConfirmPassword').style.borderColor='var(--rose)'; valid=false; }
+  if (!consent) { document.getElementById('regConsentError').style.display='block'; valid=false; }
+  if (!valid) return;
+
+  const fullName = firstName + ' ' + lastName;
+  document.getElementById('loginEmail').value = email;
+  login(fullName, role);
+}
+
+
+// ===== MOBILE SIDEBAR =====
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  sidebar.classList.toggle('open');
+  backdrop.classList.toggle('open');
+}
+
+// ===== EMAILJS CONFIG =====
+let ejsConfig = { pubkey: '', service: '', template: '' };
+
+function saveEmailJSConfig() {
+  const pk = document.getElementById('ejs_pubkey').value.trim();
+  const sv = document.getElementById('ejs_service').value.trim();
+  const tp = document.getElementById('ejs_template').value.trim();
+  if (!pk || !sv || !tp) {
+    showToast('⚠️ Please fill in all three EmailJS fields.');
+    return;
+  }
+  ejsConfig = { pubkey: pk, service: sv, template: tp };
+  emailjs.init(pk);
+  document.getElementById('emailjsConfiguredBadge').style.display = 'inline-flex';
+  document.getElementById('ejs_pubkey').disabled = true;
+  document.getElementById('ejs_service').disabled = true;
+  document.getElementById('ejs_template').disabled = true;
+  showToast('✅ EmailJS configured! You can now send real emails.');
+}
+
+// ===== BOOKING WITH EMAILJS =====
+async function confirmBooking() {
+  const emailInput = document.getElementById('bookingEmail');
+  const emailError = document.getElementById('bookingEmailError');
+  const nameInput = document.getElementById('bookingName');
+
+  if (!validateEmail(emailInput.value.trim())) {
+    emailError.style.display = 'block';
+    emailInput.style.borderColor = 'var(--rose)';
+    return;
+  }
+  emailError.style.display = 'none';
+  emailInput.style.borderColor = '';
+
+  const toEmail = emailInput.value.trim();
+  const toName  = nameInput.value.trim() || currentUser.name;
+  const apptType = document.getElementById('bookingType').value;
+  const doctor   = document.getElementById('bookingDoctor').value;
+  const date     = document.getElementById('bookingDate').value;
+  const time     = document.getElementById('bookingTime').value;
+  const notes    = document.getElementById('bookingNotes').value || 'None';
+
+  // If EmailJS is configured, send via API
+  if (ejsConfig.pubkey && ejsConfig.service && ejsConfig.template) {
+    const btn = document.getElementById('bookingSubmitBtn');
+    const status = document.getElementById('bookingSendingStatus');
+    btn.disabled = true;
+    btn.style.opacity = '0.6';
+    status.style.display = 'block';
+
+    try {
+      await emailjs.send(ejsConfig.service, ejsConfig.template, {
+        to_email:  toEmail,
+        to_name:   toName,
+        appt_type: apptType,
+        doctor:    doctor,
+        appt_date: date,
+        appt_time: time,
+        notes:     notes,
+        from_name: 'FertiliSense Care Team',
+        reply_to:  'support@fertilisense.app'
+      });
+      closeModal();
+      showToast('✅ Appointment confirmed! Email sent to ' + toEmail);
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      status.innerHTML = `<span style="color:var(--rose);">❌ Failed to send: ${err.text || err.message || 'Check your EmailJS credentials.'}</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+    }
+    return;
+  }
+
+  // Fallback: mailto (opens mail app)
+  const subject = encodeURIComponent(`FertiliSense Appointment Confirmation: ${apptType}`);
+  const body = encodeURIComponent(
+`Dear ${toName},
+
+Your FertiliSense appointment has been booked! 🌸
+
+APPOINTMENT DETAILS
+────────────────────────
+Type   : ${apptType}
+Doctor : ${doctor}
+Date   : ${date}
+Time   : ${time}
+Notes  : ${notes}
+────────────────────────
+
+Please arrive 10 minutes early with any previous reports.
+To reschedule, contact us at least 24 hours in advance.
+
+Warm regards,
+FertiliSense Care Team`);
+
+  window.open(`mailto:${toEmail}?subject=${subject}&body=${body}`, '_blank');
+  closeModal();
+  showToast('📧 Email client opened — configure EmailJS above for automatic sending.');
+}
+
+// ===== NAVIGATION =====
+const panelTitles = {
+  dashboard: ['Dashboard', 'Good morning, Sarah — Day 14 of your cycle'],
+  risk: ['AI Risk Assessment', 'Multimodal fertility risk analysis'],
+  cycle: ['Cycle Tracker', 'Track your menstrual cycle & fertile window'],
+  hormones: ['Hormone Levels', 'Blood panel history & trends'],
+  symptoms: ['Symptom Log', 'Track daily symptoms & patterns'],
+  treatments: ['Treatments', 'Explore fertility treatment options'],
+  medications: ['Medications', 'Current prescriptions & supplements'],
+  ivf: ['IVF Journey', 'IVF Cycle 1 · In Progress'],
+  doctors: ['My Care Team', 'Specialist consultants & booking'],
+  appointments: ['Appointments', 'Upcoming & past consultations'],
+  nutrition: ['Nutrition Guide', 'Fertility-focused food & supplements'],
+  journal: ['Wellness Journal', 'Track your emotional wellbeing'],
+  resources: ['Resources', 'Guides, videos & community'],
+  notifications: ['Notifications', '3 unread notifications'],
+};
+
+function showPanel(panel) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  
+  const el = document.getElementById(panel + 'Panel');
+  if (el) el.classList.add('active');
+  currentPanel = panel;
+  
+  const titles = panelTitles[panel] || [panel, ''];
+  document.getElementById('panelTitle').textContent = titles[0];
+  document.getElementById('panelSub').textContent = titles[1];
+  
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(titles[0].toLowerCase().split(' ')[0].toLowerCase())) {
+      n.classList.add('active');
+    }
+  });
+}
+
+// ===== CYCLE CHART =====
+function buildCycleChart() {
+  const chart = document.getElementById('miniCycleChart');
+  if (!chart) return;
+  const phases = [
+    { type:'menstrual', h:40 },{ type:'menstrual', h:55 },{ type:'menstrual', h:50 },
+    { type:'menstrual', h:35 },{ type:'menstrual', h:25 },{ type:'follicular', h:30 },
+    { type:'follicular', h:40 },{ type:'follicular', h:55 },{ type:'follicular', h:65 },
+    { type:'follicular', h:70 },{ type:'follicular', h:75 },{ type:'follicular', h:80 },
+    { type:'follicular', h:85 },{ type:'fertile', h:90, today:true },
+    { type:'fertile', h:95 },{ type:'fertile', h:90 },{ type:'luteal', h:70 },
+    { type:'luteal', h:65 },{ type:'luteal', h:60 },{ type:'luteal', h:65 },
+    { type:'luteal', h:55 },{ type:'luteal', h:50 },{ type:'luteal', h:45 },
+    { type:'luteal', h:40 },{ type:'luteal', h:50 },{ type:'luteal', h:45 },
+    { type:'luteal', h:40 },{ type:'luteal', h:35 }
+  ];
+  chart.innerHTML = phases.map((p,i) => `
+    <div class="bar-col">
+      <div class="cycle-bar ${p.type}${p.today?' today':''}" style="height:${p.h}%"></div>
+      ${i%7===0||p.today?`<div class="cycle-day-label">${p.today?'Today':i+1}</div>`:'<div class="cycle-day-label"></div>'}
+    </div>`).join('');
+}
+
+// ===== CALENDAR =====
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  if (!grid) return;
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  grid.innerHTML = days.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  
+  const firstDay = new Date(2026, 2, 1).getDay();
+  for (let i = 0; i < firstDay; i++) grid.innerHTML += '<div class="cal-day empty"></div>';
+  
+  const phaseMap = {};
+  for (let d = 1; d <= 5; d++) phaseMap[d] = 'menstrual';
+  for (let d = 6; d <= 13; d++) phaseMap[d] = 'follicular';
+  for (let d = 14; d <= 16; d++) phaseMap[d] = 'fertile';
+  phaseMap[15] = 'ovulation';
+  for (let d = 17; d <= 31; d++) phaseMap[d] = 'luteal';
+  
+  for (let d = 1; d <= 31; d++) {
+    const cls = d === 6 ? 'today' : (phaseMap[d] || '');
+    grid.innerHTML += `<div class="cal-day ${cls}" onclick="showToast('📅 March ${d}: ${cls||'Regular day'}')">${d}</div>`;
+  }
+}
+
+// ===== HORMONE TABLE =====
+function buildHormoneTable() {
+  const tb = document.getElementById('hormoneTable');
+  if (!tb) return;
+  const data = [
+    ['FSH', '7.1 mIU/mL', '6.2 mIU/mL', '3–10 mIU/mL', 'normal'],
+    ['LH', '18.4 mIU/mL', '24.1 mIU/mL', '2–15 mIU/mL', 'elevated'],
+    ['Estradiol (E2)', '280 pg/mL', '312 pg/mL', '200–400 pg/mL', 'normal'],
+    ['Progesterone', '1.1 ng/mL', '1.4 ng/mL', '1.5–25 ng/mL', 'low'],
+    ['AMH', '2.6 ng/mL', '2.8 ng/mL', '1.0–3.5 ng/mL', 'normal'],
+    ['TSH', '2.4 µIU/mL', '2.1 µIU/mL', '0.5–4.5 µIU/mL', 'normal'],
+    ['Prolactin', '16 ng/mL', '14 ng/mL', '2–29 ng/mL', 'normal'],
+  ];
+  const colors = { normal: 'color:var(--sage);font-weight:700;', elevated: 'color:goldenrod;font-weight:700;', low: 'color:var(--rose);font-weight:700;' };
+  const labels = { normal: '✅ Normal', elevated: '⚠️ Elevated', low: '⚠️ Low' };
+  tb.innerHTML = data.map(r => `<tr>
+    <td><strong>${r[0]}</strong></td>
+    <td style="color:var(--text-soft);">${r[1]}</td>
+    <td>${r[2]}</td>
+    <td style="color:var(--text-soft);font-size:0.78rem;">${r[3]}</td>
+    <td style="${colors[r[4]]}">${labels[r[4]]}</td>
+  </tr>`).join('');
+}
+
+// ===== ADHERENCE GRID =====
+function buildAdherenceGrid() {
+  const g = document.getElementById('adherenceGrid');
+  if (!g) return;
+  for (let i = 0; i < 31; i++) {
+    const taken = Math.random() > 0.09;
+    g.innerHTML += `<div style="width:20px;height:20px;border-radius:4px;background:${taken?'var(--sage)':'rgba(201,97,106,0.2)'};border:1px solid ${taken?'rgba(122,158,142,0.3)':'rgba(201,97,106,0.15)'};cursor:pointer;" title="Mar ${i+1}: ${taken?'Taken':'Missed'}"></div>`;
+  }
+}
+
+// ===== SYMPTOM WEEK GRID =====
+function buildSymptomWeekGrid() {
+  const g = document.getElementById('symptomWeekGrid');
+  if (!g) return;
+  const days = ['Feb 28','Mar 1','Mar 2','Mar 3','Mar 4','Mar 5','Mar 6'];
+  const emojis = ['😌','😊','😔','😌','😊','😊','😊'];
+  const syms = [['Fatigue','Cramping'],['Energetic'],['Mood swings','Fatigue'],['Calm'],['Energetic','Discharge'],['Good'],['Fertile']];
+  g.innerHTML = days.map((d,i) => `
+    <div style="background:white;border-radius:12px;border:1px solid var(--border);padding:1rem;text-align:center;${i===6?'border-color:var(--rose-light);background:var(--rose-pale);':''}">
+      <div style="font-size:0.68rem;color:var(--text-soft);margin-bottom:0.5rem;">${d}</div>
+      <div style="font-size:1.5rem;margin-bottom:0.5rem;">${emojis[i]}</div>
+      <div style="font-size:0.65rem;color:var(--text-soft);">${syms[i].join('<br>')}</div>
+    </div>`).join('');
+}
+
+// ===== FREQ SYMPTOMS =====
+function buildFreqSymptoms() {
+  const g = document.getElementById('freqSymptoms');
+  if (!g) return;
+  const data = [['Fatigue','████████░░','78%'],['Discharge changes','███████░░░','65%'],['Energetic','██████░░░░','58%'],['Cramping','████░░░░░░','42%'],['Mood swings','████░░░░░░','38%']];
+  g.innerHTML = data.map(([name, bar, pct]) => `
+    <div style="display:flex;align-items:center;gap:0.8rem;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+      <div style="flex:1;font-size:0.82rem;font-weight:500;">${name}</div>
+      <div style="font-size:0.75rem;color:var(--rose);letter-spacing:0.05em;width:90px;">${bar}</div>
+      <div style="font-size:0.8rem;font-weight:700;color:var(--rose);width:32px;text-align:right;">${pct}</div>
+    </div>`).join('');
+}
+
+// ===== APPOINTMENTS =====
+function buildFullAppts() {
+  const up = document.getElementById('fullApptList');
+  if (!up) return;
+  const upAppts = [
+    [9,'Mar','Follicle Scan','Dr. Priya Nair · Apollo Fertility · 10:30 AM','confirmed'],
+    [15,'Mar','Hormone Blood Panel','Apollo Fertility Laboratory · 9:00 AM','confirmed'],
+    [22,'Mar','IUI Consultation','Dr. Kavitha Sharma · Cloudnine · 2:00 PM','pending'],
+  ];
+  up.innerHTML = upAppts.map(([d,m,type,doc,status]) => `
+    <div class="appt-item">
+      <div class="appt-date-box"><div class="appt-day">${d}</div><div class="appt-month">${m}</div></div>
+      <div class="appt-info"><div class="appt-type">${type}</div><div class="appt-doctor">${doc}</div></div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <span class="appt-status ${status}">${status==='confirmed'?'Confirmed':'Pending'}</span>
+        <button class="btn-sm" onclick="showToast('✏️ Appointment rescheduling opened')">Edit</button>
+      </div>
+    </div>`).join('');
+  
+  const past = document.getElementById('pastApptList');
+  if (!past) return;
+  const pastAppts = [
+    [3,'Mar','Follicle Monitoring Scan','Dr. Priya Nair · CD10 Scan — 2 follicles growing'],
+    [1,'Mar','Hormone Blood Panel','AMH: 2.8, FSH: 6.2, LH: 18.4 — Results reviewed'],
+    [22,'Feb','IVF Baseline Scan','Dr. Priya Nair — AFC: 8 follicles, cleared for stimulation'],
+  ];
+  past.innerHTML = `<div class="appt-list">` + pastAppts.map(([d,m,type,note]) => `
+    <div class="appt-item" style="opacity:0.7;">
+      <div class="appt-date-box" style="background:var(--text-soft);"><div class="appt-day">${d}</div><div class="appt-month">${m}</div></div>
+      <div class="appt-info"><div class="appt-type">${type}</div><div class="appt-doctor">${note}</div></div>
+      <button class="btn-sm">View Notes</button>
+    </div>`).join('') + '</div>';
+}
+
+// ===== RISK ASSESSMENT =====
+function runRiskAssessment() {
+  const hr = +document.getElementById('ra_hr').value;
+  const bp = +document.getElementById('ra_bp').value;
+  const o2 = +document.getElementById('ra_o2').value;
+  const temp = +document.getElementById('ra_temp').value;
+  const scan = document.getElementById('ra_scan').value;
+  const hormone = document.getElementById('ra_hormone').value;
+  const amh = +document.getElementById('ra_amh').value;
+  const bmi = +document.getElementById('ra_bmi').value;
+  const age = +document.getElementById('ra_age').value;
+  
+  let score = 0;
+  if (hr > 95 || hr < 55) score += 2; else if (hr > 85) score += 1;
+  if (bp > 140) score += 2; else if (bp > 130) score += 1;
+  if (o2 < 94) score += 2; else if (o2 < 96) score += 1;
+  if (temp > 37.8 || temp < 36.2) score += 1;
+  if (scan === 'abnormal') score += 3;
+  if (hormone === 'mid') score += 2; if (hormone === 'high') score += 4;
+  if (amh < 1.0) score += 3; else if (amh < 1.5) score += 1;
+  if (bmi > 30 || bmi < 18) score += 2; else if (bmi > 27) score += 1;
+  if (age > 37) score += 2; else if (age > 33) score += 1;
+  
+  let risk, color, rec, icon;
+  if (score <= 4) {
+    risk = 'Low Risk'; color = 'var(--sage)'; icon = '🟢';
+    rec = `<strong>✅ Low Fertility Risk Detected</strong><br><br>Your multimodal analysis shows healthy indicators across all 3 data streams. Confidence: ${(78 + Math.random()*10).toFixed(1)}%<br><br><strong>Recommendations:</strong><br>→ Continue balanced nutrition and current supplement plan<br>→ Annual hormone panel for ongoing monitoring<br>→ Regular cycle tracking via FertiliSense<br>→ Maintain healthy BMI and sleep quality`;
+  } else if (score <= 8) {
+    risk = 'Mid Risk'; color = 'goldenrod'; icon = '🟡';
+    rec = `<strong>⚠️ Moderate Fertility Risk Detected</strong><br><br>Some biosignal deviations noted. Confidence: ${(70 + Math.random()*10).toFixed(1)}%<br><br><strong>Recommendations:</strong><br>→ Hormone panel every 3 months<br>→ Consult OB-GYN within 4 weeks<br>→ Cortisol & stress assessment recommended<br>→ Review dietary intake & supplement stack`;
+  } else {
+    risk = 'High Risk'; color = 'var(--rose)'; icon = '🔴';
+    rec = `<strong>🚨 High Fertility Risk Detected</strong><br><br>Multiple risk signals elevated across modalities. Confidence: ${(75 + Math.random()*10).toFixed(1)}%<br><br><strong>Recommendations:</strong><br>→ Immediate reproductive endocrinologist referral<br>→ Comprehensive fertility workup within 2 weeks<br>→ Evaluate hormonal therapy options<br>→ Begin continuous wearable monitoring`;
+  }
+  
+  const result = document.getElementById('riskResult');
+  result.style.display = 'block';
+  document.getElementById('riskResultContent').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+      <span style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:${color};">${icon} ${risk}</span>
+    </div>
+    <div style="font-size:0.85rem;color:var(--text-mid);line-height:1.8;">${rec}</div>`;
+  showToast(`${icon} Analysis complete: ${risk}`);
+}
+
+// ===== INTERACTIONS =====
+function toggleMed(el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+  showToast(el.classList.contains('checked') ? '✅ Medication marked as taken' : '↩️ Medication unmarked');
+}
+
+function toggleSymptom(el) {
+  el.classList.toggle('rose');
+  el.style.background = el.classList.contains('rose') ? 'var(--rose)' : '';
+  el.style.color = el.classList.contains('rose') ? 'white' : '';
+  el.style.borderColor = el.classList.contains('rose') ? 'var(--rose)' : '';
+}
+
+function selectMood(el) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ===== MODALS =====
+const modalMap = {
+  bookAppt: 'modalBookAppt',
+  treatmentIVF: 'modalTreatmentIVF',
+  treatmentIUI: 'modalTreatmentIUI',
+  uploadBlood: 'modalUploadBlood',
+  addMed: 'modalAddMed',
+  logSymptom: 'modalLogSymptom',
+};
+
+function openModal(id) {
+  Object.values(modalMap).forEach(m => document.getElementById(m).style.display = 'none');
+  if (modalMap[id]) {
+    document.getElementById(modalMap[id]).style.display = 'block';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function closeModalOnOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  const icon = msg.match(/^[\u{1F300}-\u{1FFFF}]|^[✅⚠️🚨📅💊🌸]/u)?.[0] || '✅';
+  document.getElementById('toastMsg').textContent = msg.replace(/^[\u{1F300}-\u{1FFFF}]\s?|^[✅⚠️🚨📅💊🌸]\s?/u,'');
+  document.getElementById('toastIcon').textContent = icon;
+  toast.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+</script>
+</body>
+</html>
